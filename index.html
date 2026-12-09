@@ -251,7 +251,7 @@ body.lt{color-scheme:light}body.dk{color-scheme:dark}
    <p class="sub" id="shint"></p>
    <div class="ghead">文字</div>
    <textarea id="stext" class="field" rows="2" spellcheck="false" placeholder="輸入要排的文字"></textarea>
-   <div class="acts" style="margin-top:12px"><button class="pill2 glass" id="bAllS"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5" stroke-dasharray="3 2.6"/><path d="M8 12.2l2.6 2.6L16 9.4"/></svg>全選</button></div>
+   <div class="acts" style="margin-top:12px"><button class="pill2 glass" id="bAllS"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5" stroke-dasharray="3 2.6"/><path d="M8 12.2l2.6 2.6L16 9.4"/></svg>全選</button><button class="pill2 glass" id="bLoremS"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>重設假字</button></div>
    <div class="ghead">排列方式</div>
    <div class="seg" id="smode" style="--n:3;--i:0"><i></i><button data-v="path" class="sel">沿路徑</button><button data-v="box">框內排字</button><button data-v="warp">文字變形</button></div>
    <div class="chips shp" id="shapes"></div>
@@ -960,6 +960,8 @@ $('bSet').onclick=()=>openSheet('sh-set');
 const LOREM='<p>天地玄黃，宇宙洪荒。日月盈昃，辰宿列張。寒來暑往，秋收冬藏。</p><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. 0123456789</p>';
 $('bAll').onclick=()=>{ed.focus();const r=document.createRange();r.selectNodeContents(ed);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);saved=r.cloneRange();lastSpans=null;toast('已全選，按 Aa 調整')};
 $('bAllS').onclick=()=>{const t=$('stext');t.focus();t.setSelectionRange(0,t.value.length);toast('已全選文字')};
+const LOREMS={path:'天地玄黃・宇宙洪荒・Lorem ipsum dolor・',box:'天地玄黃，宇宙洪荒。日月盈昃，辰宿列張。Lorem ipsum dolor sit amet, consectetur adipiscing elit.',warp:'天地玄黃\nLorem Ipsum'};
+$('bLoremS').onclick=()=>{S.text=$('stext').value=LOREMS[S.mode]||LOREMS.path;redraw();toast('已重設假字')};
 $('bLorem').onclick=()=>{snap();ed.innerHTML=LOREM;saved=null;lastSpans=null;save();toast('已重設假字，可在樣式卡片按 ↶ 復原')};
 
 /* ---------- 啟動 ---------- */
