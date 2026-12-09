@@ -219,8 +219,9 @@ body.lt{color-scheme:light}body.dk{color-scheme:dark}
 .row .fn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .tx b small{font-family:var(--sf)}
 #pg-edit .paper{margin-top:8px}
-.under{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:12px}
-.under .sub{margin:6px 4px 0}
+.under{margin-top:14px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.under .sub{margin:10px 6px 0}
 .pill2{flex:none;height:40px;padding:0 16px 0 12px;border-radius:999px;font-size:15px;font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px}
 .pill2 .ic{width:18px;height:18px;stroke-width:2.2}
 
@@ -241,7 +242,7 @@ body.lt{color-scheme:light}body.dk{color-scheme:dark}
 
   <section id="pg-edit">
    <div class="paper"><div id="ed" contenteditable="true" spellcheck="false"><p>字是會呼吸的。同一句話，換一套字型、調一點行距，讀起來就是另一種語氣。</p><p>到「字型」分頁按 ＋ 匯入你的字型檔，再回來選取文字、按右下角的 Aa 調整。</p><p>The quick brown fox jumps over the lazy dog. 0123456789</p></div></div>
-   <div class="under"><p class="sub">選取文字再按 Aa，只改那段；沒選取就改全文。</p><button class="pill2 glass" id="bLorem"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>重設假字</button></div>
+   <div class="under"><div class="acts"><button class="pill2 glass" id="bAll"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5" stroke-dasharray="3 2.6"/><path d="M8 12.2l2.6 2.6L16 9.4"/></svg>全選</button><button class="pill2 glass" id="bLorem"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>重設假字</button></div><p class="sub">選取文字再按 Aa，只改那段；沒選取就改全文。</p></div>
   </section>
 
   <section id="pg-shape" hidden>
@@ -956,6 +957,7 @@ $('setList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i
   delete b.dataset.arm;lb.textContent=it[2];closeSheet(it[4])};
 $('bSet').onclick=()=>openSheet('sh-set');
 const LOREM='<p>天地玄黃，宇宙洪荒。日月盈昃，辰宿列張。寒來暑往，秋收冬藏。</p><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. 0123456789</p>';
+$('bAll').onclick=()=>{ed.focus();const r=document.createRange();r.selectNodeContents(ed);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);saved=r.cloneRange();lastSpans=null;toast('已全選，按 Aa 調整')};
 $('bLorem').onclick=()=>{snap();ed.innerHTML=LOREM;saved=null;lastSpans=null;save();toast('已重設假字，可在樣式卡片按 ↶ 復原')};
 
 /* ---------- 啟動 ---------- */
