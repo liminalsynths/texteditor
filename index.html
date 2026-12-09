@@ -177,11 +177,15 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 #ok{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 40px);z-index:50;width:76px;height:76px;margin-left:-38px;border-radius:50%;background:linear-gradient(160deg,#4DF58A,#0FD255);box-shadow:0 0 0 6px rgba(15,210,85,.18),0 12px 36px rgba(15,210,85,.55);display:none;pointer-events:none}
 #ok svg{width:76px;height:76px}
 
-.stage{position:sticky;top:calc(env(safe-area-inset-top) + 56px);z-index:3;min-height:0;height:min(44vh,calc(100vw - 32px),528px);padding:0;overflow:hidden;box-shadow:0 12px 30px -14px rgba(0,0,0,.3)}
+.stage{position:sticky;top:calc(env(safe-area-inset-top) + 56px);z-index:3;min-height:0;height:min(44vh,calc(100vw - 32px),528px);padding:0;overflow:hidden;box-shadow:0 0 0 .5px var(--rim),inset 0 1px 0 var(--rimhi),0 16px 36px -20px rgba(0,0,0,.3)}
 #cv{width:100%;height:100%;display:block}
 [hidden]{display:none!important}
-/* 深色稿紙時，框外改深灰、介面跟著轉深色，看得出打字範圍 */
-body.dk{color-scheme:dark;--bg:#2C2C2E}
+/* 稿紙外框：0.5px 髮絲邊＋頂部內高光＋柔和陰影；聚焦時 systemBlue 光環 */
+:root{--rim:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.14));--rimhi:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.07))}
+.paper.darkp{--rim:rgba(255,255,255,.18);--rimhi:rgba(255,255,255,.1)}
+.paper.lightp{--rim:rgba(0,0,0,.09);--rimhi:rgba(255,255,255,.9)}
+.paper{box-shadow:0 0 0 .5px var(--rim),inset 0 1px 0 var(--rimhi),0 1px 2px rgba(0,0,0,.05),0 16px 36px -20px rgba(0,0,0,.3);transition:box-shadow .4s var(--ease)}
+#pg-edit .paper:focus-within{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--blue) 75%,transparent),0 0 0 5px color-mix(in srgb,var(--blue) 16%,transparent),inset 0 1px 0 var(--rimhi),0 16px 36px -20px rgba(0,0,0,.3)}
 #shint.warn{color:var(--red)}
 .field{display:block;width:100%;border:0;border-radius:22px;background:var(--card);color:var(--l1);font:17px/1.45 var(--sf);padding:14px 18px;resize:vertical;min-height:56px;outline:none}
 .field:focus{box-shadow:0 0 0 2px var(--blue)}
@@ -715,8 +719,7 @@ const PAPERS=['#FFFFFF','#000000','#F5EFE3','#E9E9EE','#1C2A44','#FFE4EC','#E3F1
 const lum=c=>{const n=(norm(c).match(/[\d.]+/g)||[255,255,255]).map(Number);return(.2126*n[0]+.7152*n[1]+.0722*n[2])/255};
 let paperBg='';try{paperBg=localStorage.getItem('fe-bg')||''}catch(e){}
 function setPaper(c,store=true){paperBg=c;
-  document.querySelectorAll('.paper').forEach(p=>{p.style.background=c||'';if(c)p.style.setProperty('--ink',lum(c)<.5?'#FFFFFF':'#000000');else p.style.removeProperty('--ink')});
-  body.classList.toggle('dk',!!c&&lum(c)<.5);
+  document.querySelectorAll('.paper').forEach(p=>{p.style.background=c||'';p.classList.toggle('darkp',!!c&&lum(c)<.5);p.classList.toggle('lightp',!!c&&lum(c)>=.5);if(c)p.style.setProperty('--ink',lum(c)<.5?'#FFFFFF':'#000000');else p.style.removeProperty('--ink')});
   marks($('swPaper'),c||'');if(store)try{localStorage.setItem('fe-bg',c)}catch(e){}redraw()}
 $('swPaper').innerHTML=swHTML(PAPERS,1,'ppick');
 $('swPaper').onclick=e=>{const b=e.target.closest('button');if(b)setPaper(b.dataset.c)};
