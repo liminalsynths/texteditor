@@ -57,7 +57,7 @@ body.sheet-on #app{transform:translateY(calc(env(safe-area-inset-top) + 12px)) s
 
 /* 編輯卡 */
 .paper{background:var(--card);border-radius:26px;padding:22px 20px;min-height:58vh}
-#ed{outline:none;min-height:52vh;font-family:"Noto Sans TC",sans-serif;font-size:20px;font-weight:400;line-height:1.8;letter-spacing:0;color:var(--l1);overflow-wrap:anywhere;letter-spacing:0}
+#ed{outline:none;min-height:52vh;font-family:"Noto Sans TC",sans-serif;font-size:20px;font-weight:400;line-height:1.8;letter-spacing:0;color:var(--ink,var(--l1));overflow-wrap:anywhere;letter-spacing:0}
 #ed p{margin:0 0 var(--pg,.6em)}
 #ed:empty::before{content:"在這裡打字……";color:var(--l3)}
 ::highlight(pick){background-color:var(--pick)}
@@ -76,6 +76,7 @@ li:last-child>.row .tx,.grp>.row:last-child .tx{box-shadow:none}
 .red{color:var(--red)}
 .sw{position:relative;overflow:hidden;touch-action:pan-y}
 .sw .del{position:absolute;inset:0;background:var(--red);color:#fff;display:flex;justify-content:flex-end;align-items:center;padding-right:30px}
+.sw:not(.open) .del{visibility:hidden}
 .sw .row{transition:transform .45s var(--ease);touch-action:pan-y}
 .sw.out{transition:height .35s var(--ease)}
 .empty{background:var(--card);border-radius:26px;padding:28px 20px;text-align:center;color:var(--l2);font-size:15px}
@@ -176,6 +177,34 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 #ok{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 40px);z-index:50;width:76px;height:76px;margin-left:-38px;border-radius:50%;background:linear-gradient(160deg,#4DF58A,#0FD255);box-shadow:0 0 0 6px rgba(15,210,85,.18),0 12px 36px rgba(15,210,85,.55);display:none;pointer-events:none}
 #ok svg{width:76px;height:76px}
 
+.stage{position:sticky;top:calc(env(safe-area-inset-top) + 56px);z-index:3;min-height:0;height:min(44vh,calc(100vw - 32px),528px);padding:0;overflow:hidden;box-shadow:0 12px 30px -14px rgba(0,0,0,.3)}
+#cv{width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+#shint.warn{color:var(--red)}
+.field{display:block;width:100%;border:0;border-radius:22px;background:var(--card);color:var(--l1);font:17px/1.45 var(--sf);padding:14px 18px;resize:vertical;min-height:56px;outline:none}
+.field:focus{box-shadow:0 0 0 2px var(--blue)}
+.swr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;box-shadow:inset 0 .5px 0 var(--sep);font-size:15px}
+.sgrp>.swr:first-child{box-shadow:none}
+.swr[hidden]{display:none}
+.tgl{position:relative;width:51px;height:31px;flex:none}
+.tgl input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.tgl i{position:absolute;inset:0;border-radius:999px;background:var(--fill);transition:background .3s var(--ease)}
+.tgl i:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .45s var(--spring)}
+.tgl input:checked+i{background:#34C759}
+.tgl input:checked+i:after{transform:translateX(20px)}
+.tgl input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
+.chips button{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.chips.sty{padding-top:0}
+.chips.sty button{height:36px;font-size:15px;padding:0 14px}
+.shp button{display:flex;align-items:center;gap:8px;font-family:var(--sf);font-size:15px;font-weight:600;padding:0 16px 0 12px;max-width:none}
+.shp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:80;stroke-linejoin:round;stroke-linecap:round;flex:none}
+#pg-shape .sgrp,#pg-shape .chips button,#pg-shape .tg button{background:var(--card)}
+#pg-shape .chips button.on,#pg-shape .tg button.on{background:var(--blue);color:#fff}
+#pg-shape .seg{margin-top:0}
+.row .fn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .tx b small{font-family:var(--sf)}
+#pg-edit .paper{margin-top:8px}
+
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important}
   body.sheet-on #app{transform:none;border-radius:0}
@@ -186,14 +215,59 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 <div id="app">
  <div class="wrap">
   <div class="nav"><span class="ct" id="ct">編輯</span>
+   <button class="cb glass" id="bBg" aria-label="切換黑白背景"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
    <button class="cb glass" id="bCopy" aria-label="複製"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg></button>
    <button class="cb glass" id="bSet" aria-label="設定"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.6" stroke-width="3.4" stroke-dasharray="2.8 3.17"/><circle cx="12" cy="12" r="6"/></svg></button>
   </div>
 
   <section id="pg-edit">
-   <h1 class="lt">編輯</h1>
    <div class="paper"><div id="ed" contenteditable="true" spellcheck="false"><p>字是會呼吸的。同一句話，換一套字型、調一點行距，讀起來就是另一種語氣。</p><p>到「字型」分頁按 ＋ 匯入你的字型檔，再回來選取文字、按右下角的 Aa 調整。</p><p>The quick brown fox jumps over the lazy dog. 0123456789</p></div></div>
    <p class="sub">選取文字再按 Aa，只改那段；沒選取就改全文。調整時上方的內文會即時跟著變。</p>
+  </section>
+
+  <section id="pg-shape" hidden>
+   <h1 class="lt">圖形文字</h1>
+   <div class="paper stage" id="stage"><canvas id="cv" aria-label="圖形文字預覽"></canvas></div>
+   <p class="sub" id="shint"></p>
+   <div class="ghead">文字</div>
+   <textarea id="stext" class="field" rows="2" spellcheck="false" placeholder="輸入要排的文字"></textarea>
+   <div class="ghead">排列方式</div>
+   <div class="seg" id="smode" style="--n:3;--i:0"><i></i><button data-v="path" class="sel">沿路徑</button><button data-v="box">框內排字</button><button data-v="warp">文字變形</button></div>
+   <div class="chips shp" id="shapes"></div>
+   <div class="sgrp" id="op-path">
+    <div class="sr"><div class="sl"><span>位置</span><output class="num" id="o-spos"></output></div><input type="range" id="spos" min="0" max="100" step="0.5"></div>
+    <div class="sr"><div class="sl"><span>離線距離</span><output class="num" id="o-soff"></output></div><input type="range" id="soff" min="-1" max="1" step="0.02"></div>
+    <div class="swr"><span id="flipTx">文字排在內側</span><label class="tgl"><input type="checkbox" id="sflip" aria-label="翻到另一側"><i></i></label></div>
+    <div class="swr" id="r-sfill"><span>平均排滿整圈</span><label class="tgl"><input type="checkbox" id="sfill" aria-label="平均排滿整圈"><i></i></label></div>
+   </div>
+   <div id="op-box" hidden>
+    <div class="seg" id="salign" style="--n:3;--i:0"><i></i><button data-v="center" class="sel">置中</button><button data-v="left">靠左</button><button data-v="justify">左右對齊</button></div>
+    <div class="sgrp" style="margin-top:12px">
+     <div class="swr"><span>自動字級填滿</span><label class="tgl"><input type="checkbox" id="sauto" aria-label="自動字級填滿"><i></i></label></div>
+     <div class="sr"><div class="sl"><span>內距</span><output class="num" id="o-spad"></output></div><input type="range" id="spad" min="0" max="15" step="0.5"></div>
+     <div class="sr"><div class="sl"><span>行距</span><output class="num" id="o-slh"></output></div><input type="range" id="slh" min="0.8" max="2.5" step="0.05"></div>
+    </div>
+   </div>
+   <div id="op-warp" hidden>
+    <div class="tg" id="swarp"><button data-m="up">上彎</button><button data-m="down">下彎</button><button data-m="bulge">凸出</button><button data-m="wave">波浪</button></div>
+    <div class="sgrp" style="margin-top:12px"><div class="sr"><div class="sl"><span>彎曲強度</span><output class="num" id="o-samt"></output></div><input type="range" id="samt" min="0" max="100" step="1"></div></div>
+   </div>
+   <div class="ghead">字型</div>
+   <div class="chips" id="sfam"></div>
+   <div class="chips sty" id="sstyle"></div>
+   <div class="sgrp">
+    <div class="sr"><div class="sl"><span>字級</span><output class="num" id="o-sfs"></output></div><input type="range" id="sfs" min="16" max="400" step="1"></div>
+    <div class="sr"><div class="sl"><span>字距</span><output class="num" id="o-sls"></output></div><input type="range" id="sls" min="-0.5" max="1" step="0.01"></div>
+   </div>
+   <div class="ghead">文字顏色</div>
+   <div class="sgrp"><div class="sws" id="scol"></div></div>
+   <div class="ghead">外框線</div>
+   <div class="sgrp">
+    <div class="sr"><div class="sl"><span>粗細</span><output class="num" id="o-ssw"></output></div><input type="range" id="ssw" min="0" max="20" step="0.5"></div>
+    <div class="sws" id="ssc"></div>
+    <div class="swr"><span>畫出圖形線</span><label class="tgl"><input type="checkbox" id="sguide" aria-label="畫出圖形線"><i></i></label></div>
+   </div>
+   <p class="sub">背景跟編輯頁共用：右上角 ◐ 切換黑白，或在樣式卡片「段落」頁選顏色。按右下角按鈕複製成圖片。</p>
   </section>
 
   <section id="pg-fonts" hidden>
@@ -211,6 +285,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
  <nav class="tabs glass" role="tablist">
   <span class="pill" id="pill"></span>
   <button role="tab" aria-selected="true" data-t="edit" aria-label="編輯"><svg class="ic" viewBox="0 0 24 24"><path d="M6.5 3h7.5l4.5 4.5V19a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M13.5 3v5h5M8.5 13h7M8.5 17h5"/></svg></button>
+  <button role="tab" aria-selected="false" data-t="shape" aria-label="圖形文字"><svg class="ic" viewBox="0 0 24 24"><path d="M3.5 15.5a9 9 0 0 1 17 0"/><path d="M8.6 19.5 12 11l3.4 8.5M9.9 16.6h4.2"/></svg></button>
   <button role="tab" aria-selected="false" data-t="fonts" aria-label="字型"><span class="aa" aria-hidden="true">Aa</span></button>
  </nav>
  <button class="fab" id="fab" aria-label="樣式"></button>
@@ -229,8 +304,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
  <div class="sb">
   <div class="tp" data-p="0">
    <div class="chips" id="chips"></div>
+   <div class="chips sty" id="styles"></div>
    <div class="sgrp">
-    <div class="sr"><div class="sl"><span>粗細</span><output class="num" id="o-weight"></output></div><input type="range" id="weight" min="100" max="900" step="100"></div>
     <div class="sr"><div class="sl"><span>字級</span><output class="num" id="o-size"></output></div><input type="range" id="size" min="8" max="200" step="1"></div>
     <div class="sr"><div class="sl"><span>字距</span><output class="num" id="o-ls"></output></div><input type="range" id="ls" min="-0.5" max="1" step="0.01"></div>
    </div>
@@ -250,6 +325,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
     <div class="sr"><div class="sl"><span>段距</span><output class="num" id="o-pg"></output></div><input type="range" id="pg" min="0" max="3" step="0.05"></div>
    </div>
    <p class="sub">段落設定會套用到選取範圍經過的整段。</p>
+   <div class="ghead">背景顏色（全頁）</div>
+   <div class="sgrp"><div class="sws" id="swPaper"></div></div>
   </div>
   <div class="tp" data-p="2" hidden>
    <div class="ghead">樣式</div>
@@ -300,7 +377,6 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 {
 const $=id=>document.getElementById(id),app=$('app'),ed=$('ed'),body=document.body;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
-const BUILTIN=[['Noto Sans TC','思源黑體'],['Noto Serif TC','思源宋體'],['LXGW WenKai TC','霞鶩文楷'],['Iansui','芫荽'],['sans-serif','系統無襯線'],['serif','系統襯線'],['monospace','等寬']];
 const PAL=['#FF9500','#AF52DE','#30B0C7','#34C759','#FF2D55','#5856D6','#007AFF','#FFCC00'];
 const COLORS=[['','預設'],['#FF3B30','紅'],['#FF9500','橘'],['#34C759','綠'],['#007AFF','藍'],['#AF52DE','紫'],['#8E8E93','灰']];
 const SAMPLE=ed.innerHTML;
@@ -313,12 +389,14 @@ const IC={
  trash:'<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/>',
  check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>',
+ code:'<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>',
  aa:'<path d="M2.5 19 8 5l5.5 14M4.6 14h6.8"/><circle cx="18" cy="15.5" r="3.3"/><path d="M21.3 12v7"/>'};
 const svg=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24">${IC[k]}</svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fam=n=>/^(sans-serif|serif|monospace)$/.test(n)?n:`"${n}"`;
 const first=cs=>cs.split(',')[0].replace(/["']/g,'').trim();
-let custom=[],saved=null,hist=[],seg='all',lastSpans=null,lastR=null,sheet=null,tab='edit';
+let faces=[],saved=null,hist=[],seg='all',lastSpans=null,lastR=null,sheet=null,tab='edit';
 try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
 
 /* ---------- 提示 ---------- */
@@ -335,17 +413,17 @@ function success(){
 }
 
 /* ---------- 分頁 / 捲動 ---------- */
-const FAB={edit:['<span class="aa" aria-hidden="true">Aa</span>','樣式'],fonts:[svg('plus'),'匯入字型']};
+const FAB={edit:['<span class="aa" aria-hidden="true">Aa</span>','樣式'],shape:[svg('copy'),'複製圖片'],fonts:[svg('plus'),'匯入字型']};
 function setTab(t){
-  tab=t;$('pg-edit').hidden=t!=='edit';$('pg-fonts').hidden=t!=='fonts';
+  tab=t;$('pg-edit').hidden=t!=='edit';$('pg-fonts').hidden=t!=='fonts';$('pg-shape').hidden=t!=='shape';
   document.querySelectorAll('.tabs button').forEach((b,i)=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);if(on)$('pill').style.transform=`translateX(${i*76}px)`});
   $('fab').innerHTML=FAB[t][0];$('fab').setAttribute('aria-label',FAB[t][1]);
-  $('ct').textContent=t==='edit'?'編輯':'字型';app.scrollTop=0;onScroll();if(t==='fonts')renderFonts();
+  $('ct').textContent={edit:'',shape:'圖形文字',fonts:'字型'}[t];app.scrollTop=0;onScroll();if(t==='fonts')renderFonts();if(t==='shape')redraw();
 }
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
 function onScroll(){body.classList.toggle('sc',app.scrollTop>38)}
 app.addEventListener('scroll',onScroll,{passive:true});
-$('fab').onclick=()=>tab==='edit'?openStyle():$('file').click();
+$('fab').onclick=async()=>{if(tab==='edit')return openStyle();if(tab==='fonts')return $('file').click();const r=await copyShapePNG(false);if(r===true)success();else if(r==='sheet')openSheet('sh-img');else if(r===false)toast('複製失敗')};
 
 /* ---------- Sheet（可拖曳） ---------- */
 function openSheet(id){
@@ -382,50 +460,102 @@ document.querySelectorAll('.sheet .grab').forEach(gr=>{
   gr.addEventListener('pointerup',end);gr.addEventListener('pointercancel',end);
 });
 
-/* ---------- 字型 ---------- */
+/* ---------- 字型（家族＋樣式） ---------- */
+const W9=[[100,'Thin'],[200,'ExtraLight'],[300,'Light'],[400,'Regular'],[500,'Medium'],[600,'SemiBold'],[700,'Bold'],[800,'ExtraBold'],[900,'Black']];
+const stl=ws=>ws.map(w=>({w,i:false,label:W9.find(x=>x[0]===w)[1]}));
+const BUILTIN=[{key:'Noto Sans TC',name:'思源黑體',styles:stl([100,200,300,400,500,600,700,800,900])},{key:'Noto Serif TC',name:'思源宋體',styles:stl([200,300,400,500,600,700,800,900])},
+ {key:'LXGW WenKai TC',name:'霞鶩文楷',styles:stl([300,400,700])},{key:'Iansui',name:'芫荽',styles:stl([400])},
+ {key:'sans-serif',name:'系統無襯線',styles:stl([400,700])},{key:'serif',name:'系統襯線',styles:stl([400,700])},{key:'monospace',name:'等寬',styles:stl([400,700])}];
+BUILTIN.forEach(f=>f.css=fam(f.key));
+function customFams(){const m=new Map();
+  for(const f of faces){if(!m.has(f.key))m.set(f.key,{key:f.key,name:f.family,css:fam(f.key),custom:1,styles:[]});const g=m.get(f.key);
+    if(f.variable)W9.forEach(([w,l])=>g.styles.push({w,i:f.italic,label:f.italic?l+' Italic':l}));else g.styles.push({w:f.weight,i:f.italic,label:f.style})}
+  for(const g of m.values()){const seen=new Set();g.styles=g.styles.filter(s=>{const k=s.w+'|'+s.i;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.i-b.i||a.w-b.w)}
+  return[...m.values()]}
+const allFams=()=>[...customFams(),...BUILTIN];
+const famBy=key=>allFams().find(f=>f.key===key);
+function nearest(f,w,i){let best=f.styles[0],bd=1e9;for(const s of f.styles){const d=Math.abs(s.w-w)+(s.i!==i?1000:0);if(d<bd){bd=d;best=s}}return best}
+
+/* 讀字型檔內的名稱表（family / style / 粗細） */
+const WKEY=[['extralight',200],['ultralight',200],['semibold',600],['demibold',600],['extrabold',800],['ultrabold',800],['hairline',100],['thin',100],['light',300],['regular',400],['normal',400],['book',400],['roman',400],['medium',500],['bold',700],['heavy',800],['black',900]];
+const wOf=s=>{s=s.toLowerCase().replace(/[\s_-]/g,'');for(const[k,w]of WKEY)if(s.includes(k))return w;return 400};
+const str4=(dv,o)=>String.fromCharCode(dv.getUint8(o),dv.getUint8(o+1),dv.getUint8(o+2),dv.getUint8(o+3));
+async function sfntTables(buf){
+  const dv=new DataView(buf),T={},want=/^(name|OS\/2|fvar)$/;let sig=dv.getUint32(0);
+  if(sig===0x774F4646){const n=dv.getUint16(12);
+    for(let i=0;i<n;i++){const o=44+i*20,tag=str4(dv,o),off=dv.getUint32(o+4),cl=dv.getUint32(o+8),ol=dv.getUint32(o+12);if(!want.test(tag))continue;
+      let b=buf.slice(off,off+cl);if(cl<ol)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();T[tag]=new DataView(b)}
+    return T}
+  let base=0;if(sig===0x74746366){base=dv.getUint32(12);sig=dv.getUint32(base)}
+  if(sig!==0x00010000&&sig!==0x4F54544F&&sig!==0x74727565)return null;
+  const n=dv.getUint16(base+4);for(let i=0;i<n;i++){const o=base+12+i*16,tag=str4(dv,o);if(want.test(tag))T[tag]=new DataView(buf,dv.getUint32(o+8),dv.getUint32(o+12))}
+  return T}
+function nameOf(dv,id,zh){
+  const cnt=dv.getUint16(2),so=dv.getUint16(4);let best=null,bs=-1;
+  for(let i=0;i<cnt;i++){const o=6+i*12,pid=dv.getUint16(o),eid=dv.getUint16(o+2),lid=dv.getUint16(o+4),nid=dv.getUint16(o+6);if(nid!==id)continue;let sc;
+    if(pid===3||pid===0)sc=zh&&[0x404,0xC04,0x1404].includes(lid)?40:zh&&lid===0x804?30:lid===0x409?20:10;else if(pid===1&&eid===0)sc=1;else continue;
+    if(sc>bs){bs=sc;best={pid,len:dv.getUint16(o+8),off:so+dv.getUint16(o+10)}}}
+  if(!best)return'';let s='';
+  if(best.pid===1)for(let k=0;k<best.len;k++)s+=String.fromCharCode(dv.getUint8(best.off+k));
+  else for(let k=0;k+1<best.len;k+=2)s+=String.fromCharCode(dv.getUint16(best.off+k));
+  return s.replace(/[\u0000-\u001f]/g,'').trim()}
+async function fontInfo(buf,file){
+  const base=file.replace(/\.[^.]+$/,'');let family='',style='',weight=0,italic=false,variable=false;
+  try{const T=await sfntTables(buf);if(T){
+    if(T.name){family=nameOf(T.name,16,1)||nameOf(T.name,1,1);style=nameOf(T.name,17,0)||nameOf(T.name,2,0)}
+    if(T['OS/2']){weight=T['OS/2'].getUint16(4);if(weight&&weight<10)weight*=100;italic=!!(T['OS/2'].getUint16(62)&1)}
+    variable=!!T.fvar}}catch(e){}
+  if(!family){const m=base.split(/[-_]/);family=m.length>1?m.slice(0,-1).join(' '):base;style=style||(m.length>1?m[m.length-1]:'')}
+  style=style||'Regular';if(!weight)weight=wOf(style);weight=Math.min(900,Math.max(100,Math.round(weight/100)*100));
+  italic=italic||/italic|oblique/i.test(style);
+  return{family:family.slice(0,60),style:style.slice(0,40),weight,italic,variable}}
+async function addFace(buf,file,store=true){
+  const inf=await fontInfo(buf,file);let key=inf.family;if(BUILTIN.some(b=>b.key===key))key+=' (匯入)';
+  faces=faces.filter(f=>{if(f.key===key&&f.weight===inf.weight&&f.italic===inf.italic&&f.variable===inf.variable){document.fonts.delete(f.ff);return false}return true});
+  const ff=new FontFace(key,buf,{weight:inf.variable?'100 900':String(inf.weight),style:inf.italic?'italic':'normal'});await ff.load();document.fonts.add(ff);
+  faces.unshift({...inf,key,buf,file,ff});if(store)dbPut();return inf.family;
+}
 function curFont(){return first(getComputedStyle(ed).fontFamily)}
 function renderFonts(){
-  const cf=curFont();
-  $('mine').innerHTML=custom.length?`<ul class="grp">${custom.map((f,i)=>`<li class="sw" data-i="${i}"><div class="del" role="button" aria-label="刪除">${svg('trash')}</div>
-    <button class="row${f.name===cf?' on':''}"><span class="sq" style="background:${PAL[i%PAL.length]};font-family:${esc(fam(f.name))}">Aa</span><span class="tx"><b style="font-family:${esc(fam(f.name))}">${esc(f.name)}　永遠的字</b>${svg('check','ic chk')}</span></button></li>`).join('')}</ul>`
-    :`<div class="empty"><b>還沒有匯入字型</b>按右下角 ＋，選擇 .ttf .otf .woff .woff2 檔<br>電腦上也可以直接把檔案拖進來</div>`;
-  $('built').innerHTML=BUILTIN.map(([v,l],i)=>`<li><button class="row${v===cf?' on':''}" data-f="${esc(v)}"><span class="sq" style="background:${PAL[(i+3)%PAL.length]};font-family:${esc(fam(v))}">Aa</span><span class="tx"><b style="font-family:${esc(fam(v))}">${esc(l)}　永遠的字</b>${svg('check','ic chk')}</span></button></li>`).join('');
+  const cf=curFont(),cust=customFams();
+  const row=(f,i,swp)=>`<button class="row${f.key===cf?' on':''}"${swp?'':` data-k="${esc(f.key)}"`}><span class="sq" style="background:${PAL[i%PAL.length]};font-family:${esc(f.css)}">Aa</span><span class="tx"><b><span class="fn" style="font-family:${esc(f.css)}">${esc(f.name)}　胖可丁Ex</span><small>${esc(f.styles.map(s=>s.label).join(' · '))}</small></b>${svg('check','ic chk')}</span></button>`;
+  $('mine').innerHTML=cust.length?`<ul class="grp">${cust.map((f,i)=>`<li class="sw" data-k="${esc(f.key)}"><div class="del" role="button" aria-label="刪除">${svg('trash')}</div>${row(f,i,1)}</li>`).join('')}</ul>`
+    :`<div class="empty"><b>還沒有匯入字型</b>按右下角 ＋，選擇 .ttf .otf .woff .woff2 檔<br>同一家族的 Light、Bold 等檔案可以一次選多個</div>`;
+  $('built').innerHTML=BUILTIN.map((f,i)=>`<li>${row(f,i+3)}</li>`).join('');
   $('mine').querySelectorAll('.sw').forEach(swipe);
 }
-function renderChips(){
-  const cf=first(getComputedStyle(scopeNode()).fontFamily);
-  $('chips').innerHTML=[...custom.map(f=>[f.name,f.name]),...BUILTIN].map(([v,l])=>`<button data-f="${esc(v)}" class="${v===cf?'on':''}" style="font-family:${esc(fam(v))}">${esc(l)}</button>`).join('')+`<button class="add" id="chipAdd">${svg('plus')}匯入</button>`;
-}
-$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='chipAdd')return $('file').click();snap();apply('fontFamily',fam(b.dataset.f));renderChips()};
-function useFont(name){
-  seg=hasSel()?'sel':'all';snap();apply('fontFamily',fam(name));renderFonts();
+function curStyle(){const cs=getComputedStyle(scopeNode());return{key:first(cs.fontFamily),w:+cs.fontWeight,i:cs.fontStyle==='italic'}}
+function famChips(box,curKey){const fs=allFams(),cur=fs.find(f=>f.key===curKey)||BUILTIN[0];
+  box.innerHTML=fs.map(f=>`<button data-k="${esc(f.key)}" class="${f===cur?'on':''}" style="font-family:${esc(f.css)}">${esc(f.name)}</button>`).join('')+`<button class="add" data-add="1">${svg('plus')}匯入</button>`;return cur}
+function styleChips(box,f,w,i){box.innerHTML=f.styles.map(s=>`<button data-w="${s.w}" data-i="${s.i?1:''}" class="${s.w===w&&s.i===i?'on':''}" style="font-family:${esc(f.css)};font-weight:${s.w};font-style:${s.i?'italic':'normal'}">${esc(s.label)}</button>`).join('')}
+function renderChips(){const c=curStyle(),f=famChips($('chips'),c.key);styleChips($('styles'),f,c.w,c.i)}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add)return $('file').click();
+  const f=famBy(b.dataset.k),c=curStyle(),s=nearest(f,c.w,c.i);snap();apply({fontFamily:f.css,fontWeight:String(s.w),fontStyle:s.i?'italic':''});syncUI()};
+$('styles').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();apply({fontWeight:b.dataset.w,fontStyle:b.dataset.i?'italic':''});syncUI()};
+function useFont(key){
+  const f=famBy(key);if(!f)return;seg=hasSel()?'sel':'all';const c=curStyle(),s=nearest(f,c.w,c.i);
+  snap();apply({fontFamily:f.css,fontWeight:String(s.w),fontStyle:s.i?'italic':''});renderFonts();
   toast(`已套用到${seg==='sel'?'選取文字':'全文'}`);
 }
-$('built').onclick=e=>{const b=e.target.closest('[data-f]');if(b)useFont(b.dataset.f)};
-
-async function addFont(name,buf,store=true){
-  let n=name,k=2;while(custom.some(f=>f.name===n)||BUILTIN.some(b=>b[0]===n))n=`${name} ${k++}`;
-  const ff=new FontFace(n,buf,{weight:'100 900'});await ff.load();document.fonts.add(ff);
-  custom.unshift({name:n,buf,ff});if(store)dbPut();return n;
-}
+$('built').onclick=e=>{const b=e.target.closest('[data-k]');if(b)useFont(b.dataset.k)};
 async function importFiles(files){
   let last,c=0;
   for(const f of files){
-    if(!/\.(ttf|otf|woff2?)$/i.test(f.name)){toast(`${f.name} 不是字型檔`);continue}
-    try{last=await addFont(f.name.replace(/\.[^.]+$/,''),await f.arrayBuffer());c++}catch(e){toast(`${f.name} 無法讀取`)}
+    if(!/\.(ttf|otf|woff2?|ttc)$/i.test(f.name)){toast(`${f.name} 不是字型檔`);continue}
+    try{last=await addFace(await f.arrayBuffer(),f.name);c++}catch(e){toast(`${f.name} 無法讀取`)}
   }
-  renderFonts();if(sheet&&sheet.id==='sh-style')renderChips();
-  if(last){toast(c>1?`已匯入 ${c} 個字型`:`已匯入「${last}」`);success()}
+  renderFonts();if(sheet&&sheet.id==='sh-style')renderChips();if(window.shapeFonts)shapeFonts();
+  if(last){toast(c>1?`已匯入 ${c} 個字型檔`:`已匯入「${last}」`);success()}
 }
 $('file').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();const fs=[...e.dataTransfer.files];if(fs.length)importFiles(fs)});
-function removeFont(i){const f=custom.splice(i,1)[0];if(!f)return;document.fonts.delete(f.ff);dbPut();renderFonts();toast(`已刪除「${f.name}」`)}
+function removeFamily(key){const n=(famBy(key)||{}).name;faces=faces.filter(f=>{if(f.key===key){document.fonts.delete(f.ff);return false}return true});dbPut();renderFonts();if(window.shapeFonts)shapeFonts();toast(`已刪除「${n}」`)}
 
 /* 左滑刪除 */
 function swipe(li){
-  const fg=li.querySelector('.row'),i=+li.dataset.i;let x0,y0,base=0,x=0,mode=null,moved=false;
-  const set=(v,anim)=>{fg.style.transition=anim?'':'none';fg.style.transform=`translateX(${v}px)`;x=v};
+  const fg=li.querySelector('.row'),key=li.dataset.k;let x0,y0,base=0,x=0,mode=null,moved=false;
+  const set=(v,anim)=>{fg.style.transition=anim?'':'none';fg.style.transform=`translateX(${v}px)`;x=v;li.classList.toggle('open',v<0||anim===1)};
   fg.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;mode=null;moved=false;base=x});
   fg.addEventListener('pointermove',e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;
     if(!mode){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){mode='h';fg.setPointerCapture(e.pointerId)}else if(Math.abs(dy)>8){mode='v';return}else return}
@@ -433,15 +563,15 @@ function swipe(li){
   const up=()=>{if(x0==null)return;x0=null;if(mode!=='h')return;const w=li.offsetWidth;
     if(x<-w*.55){set(-w,true);collapse()}else if(x<-48)set(-88,true);else set(0,true)};
   fg.addEventListener('pointerup',up);fg.addEventListener('pointercancel',up);
-  fg.addEventListener('click',e=>{if(moved){e.preventDefault();return}if(x<0){set(0,true);return}useFont(custom[i].name)});
+  fg.addEventListener('click',e=>{if(moved){e.preventDefault();return}if(x<0){set(0,true);return}useFont(key)});
   li.querySelector('.del').onclick=()=>{set(-li.offsetWidth,true);collapse()};
-  function collapse(){li.style.height=li.offsetHeight+'px';li.classList.add('out');requestAnimationFrame(()=>{li.style.height='0px'});setTimeout(()=>removeFont(i),RM.matches?0:380)}
+  function collapse(){li.style.height=li.offsetHeight+'px';li.classList.add('out');requestAnimationFrame(()=>{li.style.height='0px'});setTimeout(()=>removeFamily(key),RM.matches?0:380)}
 }
 
 /* IndexedDB（字型）＋ localStorage（文字） */
 function db(){return new Promise((ok,no)=>{const r=indexedDB.open('fontEditor',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=no})}
-async function dbPut(){try{const d=await db();d.transaction('k','readwrite').objectStore('k').put(custom.map(f=>({name:f.name,buf:f.buf})),'fonts')}catch(e){}}
-async function dbLoad(){try{const d=await db();const r=d.transaction('k').objectStore('k').get('fonts');r.onsuccess=async()=>{for(const f of (r.result||[]).reverse()){try{await addFont(f.name,f.buf,false)}catch(e){}}renderFonts()}}catch(e){}}
+async function dbPut(){try{const d=await db();d.transaction('k','readwrite').objectStore('k').put(faces.map(f=>({file:f.file,buf:f.buf})),'fonts')}catch(e){}}
+async function dbLoad(){try{const d=await db();const r=d.transaction('k').objectStore('k').get('fonts');r.onsuccess=async()=>{for(const f of (r.result||[]).slice().reverse()){try{await addFace(f.buf,f.file||((f.name||'font')+'.ttf'),false)}catch(e){}}renderFonts();if(window.shapeFonts)shapeFonts()}}catch(e){}}
 function save(){try{localStorage.setItem('fe-draft',ed.innerHTML);localStorage.setItem('fe-root',ed.getAttribute('style')||'')}catch(e){}}
 
 /* ---------- 選取 ---------- */
@@ -487,7 +617,7 @@ function apply(props,val){
   save();
 }
 function hl(){try{if(sheet&&sheet.id==='sh-style'&&scope())CSS.highlights.set('pick',new Highlight(saved));else CSS.highlights.delete('pick')}catch(e){}}
-const fmt={weight:v=>v,size:v=>v+' px',ls:v=>(+v).toFixed(2)+' em',lh:v=>(+v).toFixed(2)+' 倍',pg:v=>(+v).toFixed(2)+' em',sw:v=>(+v).toFixed(1)+' px'};
+const fmt={size:v=>v+' px',ls:v=>(+v).toFixed(2)+' em',lh:v=>(+v).toFixed(2)+' 倍',pg:v=>(+v).toFixed(2)+' em',sw:v=>(+v).toFixed(1)+' px'};
 function fill(el){el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');$('o-'+el.id).value=fmt[el.id](el.value)}
 function norm(c){if(!c)return'';const d=document.createElement('i');d.style.color=c;return d.style.color}
 function normSh(c){const d=document.createElement('i');d.style.textShadow=c;return d.style.textShadow}
@@ -511,12 +641,12 @@ function syncUI(){
   const el=scopeNode(),cs=getComputedStyle(el),fs=parseFloat(cs.fontSize);
   const blk=el===ed?ed:(el.closest('#ed>*')||ed),bcs=getComputedStyle(blk),bfs=parseFloat(bcs.fontSize);
   const lh=bcs.lineHeight==='normal'?1.2:parseFloat(bcs.lineHeight)/bfs;
-  $('weight').value=cs.fontWeight;$('size').value=Math.round(fs);$('lh').value=lh.toFixed(2);
+  $('size').value=Math.round(fs);$('lh').value=lh.toFixed(2);
   $('ls').value=(cs.letterSpacing==='normal'?0:parseFloat(cs.letterSpacing)/fs).toFixed(2);
   const pgEl=blk===ed?ed.querySelector('#ed>*'):blk;$('pg').value=pgEl?(parseFloat(getComputedStyle(pgEl).marginBottom)/parseFloat(getComputedStyle(pgEl).fontSize)).toFixed(2):.6;
   stW=parseFloat(cs.webkitTextStrokeWidth||0)/2||0;$('sw').value=stW;
   if(stW)stC='#'+(cs.webkitTextStrokeColor.match(/\d+/g)||[0,0,0]).slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('');
-  ['weight','size','lh','ls','pg','sw'].forEach(k=>fill($(k)));
+  ['size','lh','ls','pg','sw'].forEach(k=>fill($(k)));
   const col=(upTo(el,n=>n.style&&n.style.color)||{style:{}}).style.color||'';
   marks($('sws'),col);marks($('swStroke'),stW?stC:'-');
   const al=bcs.textAlign.replace('start','left').replace('end','right');segSet($('align'),['left','center','right','justify'].indexOf(al)<0?0:['left','center','right','justify'].indexOf(al));
@@ -541,7 +671,7 @@ function reveal(){/* 把要改的文字捲到樣式卡片上方的可視區 */
   const room=innerHeight-sh-top-16;let y=box.top-top;
   if(r&&box.height<room)y=box.top-top-(room-box.height)/3;
   app.scrollTo({top:Math.max(0,app.scrollTop+y),behavior:RM.matches?'auto':'smooth'})}
-const PROP={weight:v=>({fontWeight:v}),size:v=>({fontSize:v+'px'}),lh:v=>({lineHeight:v}),ls:v=>({letterSpacing:v+'em'}),pg:v=>({marginBottom:v+'em'}),sw:v=>{stW=+v;return strokeP()}};
+const PROP={size:v=>({fontSize:v+'px'}),lh:v=>({lineHeight:v}),ls:v=>({letterSpacing:v+'em'}),pg:v=>({marginBottom:v+'em'}),sw:v=>{stW=+v;return strokeP()}};
 for(const k in PROP){const el=$(k);let busy=false;
   el.addEventListener('input',()=>{if(!busy){snap();busy=true}fill(el);apply(PROP[k](el.value))});
   el.addEventListener('change',()=>{busy=false;if(k==='sw')syncUI()});}
@@ -574,10 +704,202 @@ $('clr').onclick=()=>{snap();const r=scope();
     const nr=document.createRange();nr.selectNode(tn);saved=nr;lastSpans=null}
   ed.querySelectorAll('span:empty').forEach(e=>e.remove());save();syncUI();hl();toast('已清除格式')};
 
+/* ---------- 背景 ---------- */
+const PAPERS=['#FFFFFF','#000000','#F5EFE3','#E9E9EE','#1C2A44','#FFE4EC','#E3F1E6','#E6EEFF'];
+const lum=c=>{const n=(norm(c).match(/[\d.]+/g)||[255,255,255]).map(Number);return(.2126*n[0]+.7152*n[1]+.0722*n[2])/255};
+let paperBg='';try{paperBg=localStorage.getItem('fe-bg')||''}catch(e){}
+function setPaper(c,store=true){paperBg=c;
+  document.querySelectorAll('.paper').forEach(p=>{p.style.background=c||'';if(c)p.style.setProperty('--ink',lum(c)<.5?'#FFFFFF':'#000000');else p.style.removeProperty('--ink')});
+  marks($('swPaper'),c||'');if(store)try{localStorage.setItem('fe-bg',c)}catch(e){}redraw()}
+$('swPaper').innerHTML=swHTML(PAPERS,1,'ppick');
+$('swPaper').onclick=e=>{const b=e.target.closest('button');if(b)setPaper(b.dataset.c)};
+$('ppick').addEventListener('input',e=>setPaper(e.target.value));
+$('bBg').onclick=()=>{const dark=lum(getComputedStyle(document.querySelector('.paper')).backgroundColor)<.5;setPaper(dark?'#FFFFFF':'#000000');toast(dark?'已切換為白底':'已切換為黑底')};
+
+/* ---------- 圖形文字 ---------- */
+const SVGNS='http://www.w3.org/2000/svg';
+const poly=(n,r,r2)=>{let d='';const k=r2?n*2:n;for(let i=0;i<k;i++){const a=-Math.PI/2+i*2*Math.PI/k,q=r2&&i%2?r2:r;d+=(i?'L':'M')+(500+q*Math.cos(a)).toFixed(1)+' '+(500+q*Math.sin(a)).toFixed(1)}return d+'Z'};
+const spiral=(()=>{let d='';for(let i=0;i<=300;i++){const t=i/300*5*Math.PI,r=40+t/(5*Math.PI)*400,a=t-Math.PI/2;d+=(i?'L':'M')+(500+r*Math.cos(a)).toFixed(1)+' '+(500+r*Math.sin(a)).toFixed(1)}return d})();
+const PATHS={circle:{n:'圓形',c:1,d:'M500 830A330 330 0 1 1 500 170A330 330 0 1 1 500 830'},
+ ellipse:{n:'橢圓',c:1,d:'M500 760A400 260 0 1 1 500 240A400 260 0 1 1 500 760'},
+ rrect:{n:'圓角框',c:1,d:'M500 760H260A90 90 0 0 1 170 670V330A90 90 0 0 1 260 240H740A90 90 0 0 1 830 330V670A90 90 0 0 1 740 760Z'},
+ heart:{n:'愛心',c:1,d:'M500 820C380 720 150 580 150 390C150 260 250 180 350 180C420 180 470 220 500 280C530 220 580 180 650 180C750 180 850 260 850 390C850 580 620 720 500 820Z'},
+ arch:{n:'拱形',d:'M130 640A420 420 0 0 1 870 640'},smile:{n:'微笑',d:'M130 360A420 420 0 0 0 870 360'},
+ wave:{n:'波浪',d:'M60 500C210 330 340 330 500 500S790 670 940 500'},line:{n:'直線',d:'M80 500H920'},spiral:{n:'螺旋',d:spiral}};
+const BOXES={circle:{n:'圓形',d:'M500 80A420 420 0 1 1 500 920A420 420 0 1 1 500 80Z'},ellipse:{n:'橢圓',d:'M500 220A440 280 0 1 1 500 780A440 280 0 1 1 500 220Z'},
+ square:{n:'方形',d:'M110 110H890V890H110Z'},rrect:{n:'圓角方',d:'M250 110H750A140 140 0 0 1 890 250V750A140 140 0 0 1 750 890H250A140 140 0 0 1 110 750V250A140 140 0 0 1 250 110Z'},
+ heart:{n:'愛心',d:'M500 900C340 770 80 610 80 370C80 210 200 110 330 110C410 110 470 160 500 230C530 160 590 110 670 110C800 110 920 210 920 370C920 610 660 770 500 900Z'},
+ diamond:{n:'菱形',d:'M500 70L930 500L500 930L70 500Z'},hexagon:{n:'六角形',d:poly(6,440)},triangle:{n:'三角形',d:'M500 90L920 860H80Z'},star:{n:'星形',d:poly(5,460,220)}};
+const SD={text:'胖可丁Ex・圖形文字・沿著圓形排列・',mode:'path',ps:'circle',bs:'circle',pos:50,off:0,flip:false,fill:true,align:'center',auto:true,pad:4,lh:1.2,warp:'up',amt:50,fam:'Noto Sans TC',w:700,it:false,fs:80,ls:0.05,color:'',sw:0,sc:'#000000',guide:false};
+let S=Object.assign({},SD);try{Object.assign(S,JSON.parse(localStorage.getItem('fe-shape')||'{}'))}catch(e){}
+const hs=document.createElementNS(SVGNS,'svg');hs.setAttribute('style','position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;visibility:hidden');
+const pe=document.createElementNS(SVGNS,'path');hs.appendChild(pe);document.body.appendChild(hs);
+const mc=document.createElement('canvas').getContext('2d');
+const sFam=()=>famBy(S.fam)||BUILTIN[0];
+const fontStr=fs=>`${S.it?'italic ':''}${S.w} ${fs}px ${sFam().css}`;
+const runCache=new Map(),bbCache={};
+function runAt(k,p2d,y){const key=k+'|'+Math.round(y);if(runCache.has(key))return runCache.get(key);let best=null,st=-1;
+  for(let x=0;x<=1004;x+=4){const inn=x<=1000&&mc.isPointInPath(p2d,x,y);if(inn&&st<0)st=x;if(!inn&&st>=0){if(!best||x-st>best[1]-best[0])best=[st,x];st=-1}}
+  runCache.set(key,best);return best}
+function boxBB(k,p2d){if(bbCache[k])return bbCache[k];let a=null,b=null;for(let y=0;y<=1000;y+=4)if(runAt(k,p2d,y)){if(a===null)a=y;b=y}return bbCache[k]=[a||0,b||1000]}
+const tokens=t=>t.match(/\n|[⺀-鿿　-〿豈-﫿＀-￯]|[^\s⺀-鿿　-〿豈-﫿＀-￯]+|[^\S\n]+/gu)||[];
+const isSp=t=>/^\s+$/.test(t);
+
+function layPath(){
+  const sh=PATHS[S.ps]||PATHS.circle;pe.setAttribute('d',sh.d);const L=pe.getTotalLength();
+  const chars=[...S.text.replace(/\s*\n\s*/g,' ')];const g=[];let over=0;if(!chars.length)return{g,over};
+  mc.font=fontStr(S.fs);const lsp=S.ls*S.fs,ws=chars.map(c=>mc.measureText(c).width),sum=ws.reduce((a,b)=>a+b,0);
+  let adv=ws.map(w=>w+lsp),T=sum+lsp*chars.length;
+  if(sh.c&&S.fill){const e=(L-sum)/chars.length;adv=ws.map(w=>w+e);T=L;if(sum>L)over=1}
+  else if(sh.c&&T>L)over=1;
+  const rev=sh.c&&S.flip;let c=S.pos/100*L;if(rev)c=(c+L/2)%L;
+  let s=c-T/2;const o=S.off*S.fs+(!sh.c&&S.flip?-.9*S.fs:0);
+  chars.forEach((ch,i)=>{const mid=s+ws[i]/2;s+=adv[i];if(!ch.trim())return;
+    let u=mid;if(sh.c)u=(u%L+L)%L;else if(u<0||u>L){over++;return}
+    const t=rev?L-u:u,p=pe.getPointAtLength(t),a1=pe.getPointAtLength(Math.max(0,t-1.5)),a2=pe.getPointAtLength(Math.min(L,t+1.5));
+    let ang=Math.atan2(a2.y-a1.y,a2.x-a1.x);if(rev)ang+=Math.PI;
+    g.push({ch,x:p.x+Math.sin(ang)*o,y:p.y-Math.cos(ang)*o,r:ang,sx:1,sy:1,bl:'alphabetic',w:ws[i]})});
+  return{g,over}}
+
+function layBox(fs,y0){
+  const k=S.bs,p2d=new Path2D((BOXES[k]||BOXES.circle).d),pad=S.pad*10,lh=fs*S.lh;mc.font=fontStr(fs);const lsp=S.ls*fs;
+  const tw=t=>mc.measureText(t).width+lsp*[...t].length,tk=tokens(S.text);let i=0,y=y0,guard=0;const lines=[];
+  const span=yy=>{let l=-1e9,r=1e9;for(const sy of[yy+lh*.12-pad*.5,yy+lh*.5,yy+lh*.88+pad*.5]){const run=runAt(k,p2d,sy);if(!run)return null;l=Math.max(l,run[0]);r=Math.min(r,run[1])}l+=pad;r-=pad;return r-l>=fs*2.2?[l,r]:null};
+  while(i<tk.length&&y+lh<=1000&&guard++<3000){
+    const sp=span(y);if(!sp){y+=Math.max(2,lh*.2);continue}
+    const W=sp[1]-sp[0];let line=[],lw=0,hard=false;
+    while(i<tk.length){const t=tk[i];if(t==='\n'){i++;hard=true;break}
+      if(!line.length&&isSp(t)){i++;continue}
+      const w=tw(t);if(lw+w<=W||(line.length&&/^[，。、！？；：」』）〉》,.!?;:)]$/.test(t))){line.push(t);lw+=w;i++;continue}  /* 標點不放行首 */
+      if(isSp(t)){i++;break}
+      if(!line.length){let part='';for(const c of t){if(part&&tw(part+c)>W)break;part+=c}line.push(part);lw+=tw(part);tk[i]=t.slice(part.length);if(!tk[i])i++}
+      break}
+    while(line.length&&isSp(line[line.length-1]))lw-=tw(line.pop());
+    lines.push({y,l:sp[0],r:sp[1],t:line.join(''),w:lw,last:hard||i>=tk.length});y+=lh}
+  return{lines,over:i<tk.length,top:lines.length?lines[0].y:y0,bottom:y,lh}}
+function layBoxFull(){
+  const k=S.bs,p2d=new Path2D((BOXES[k]||BOXES.circle).d),bb=boxBB(k,p2d);let fs=S.fs;
+  if(S.auto){let lo=10,hi=600;for(let n=0;n<13;n++){const m=(lo+hi)/2;if(layBox(m,bb[0]).over)hi=m;else lo=m}fs=Math.floor(lo)}
+  let r=layBox(fs,bb[0]);
+  if(!r.over&&r.lines.length){const off=(bb[1]-bb[0]-(r.bottom-r.top))/2;if(off>2){const r2=layBox(fs,bb[0]+off);if(!r2.over&&r2.lines.length===r.lines.length)r=r2}}
+  mc.font=fontStr(fs);const lsp=S.ls*fs,g=[];
+  for(const ln of r.lines){const cs=[...ln.t],av=ln.r-ln.l;let x=ln.l,ex=0;
+    if(S.align==='center')x+=(av-ln.w)/2;else if(S.align==='justify'&&!ln.last&&cs.length>1)ex=(av-ln.w)/(cs.length-1);
+    for(const ch of cs){const cw=mc.measureText(ch).width;if(ch.trim())g.push({ch,x:x+cw/2,y:ln.y+r.lh/2,r:0,sx:1,sy:1,bl:'middle',w:cw});x+=cw+lsp+ex}}
+  return{g,over:r.over,fs}}
+
+function layWarp(){
+  const fs=S.fs;mc.font=fontStr(fs);const lsp=S.ls*fs,lh=fs*1.2,g=[];
+  const info=S.text.split('\n').map(t=>[...t.trim()]).filter(l=>l.length).map(cs=>{const ws=cs.map(c=>mc.measureText(c).width);return{cs,ws,W:ws.reduce((a,b)=>a+b,0)+lsp*(cs.length-1)}});
+  if(!info.length)return{g,over:0};
+  const Wm=Math.max(...info.map(x=>x.W)),n=info.length,amt=S.amt/100;
+  info.forEach((ln,li)=>{const yl=(li-(n-1)/2)*lh;let x=-ln.W/2;
+    ln.cs.forEach((ch,ci)=>{const u=x+ln.ws[ci]/2;x+=ln.ws[ci]+lsp;if(!ch.trim())return;let gx=u,gy=yl,r=0,sy=1;
+      if(S.warp==='up'||S.warp==='down'){const phi=amt*Math.PI;if(phi>.01){const R=Wm/phi;
+        if(S.warp==='up'){const Rl=R-yl,a=u/Rl;gx=Rl*Math.sin(a);gy=R-Rl*Math.cos(a);r=a}
+        else{const Rl=R+yl,a=u/Rl;gx=Rl*Math.sin(a);gy=-R+Rl*Math.cos(a);r=-a}}}
+      else if(S.warp==='bulge'){const q=Math.max(0,1-Math.pow(2*u/Math.max(Wm,1),2));sy=1+1.4*amt*q;gy=yl*(1+.7*amt)}
+      else if(S.warp==='wave'){const lam=Math.max(Wm,1)/1.5,A=amt*fs*.8;gy=yl+A*Math.sin(2*Math.PI*u/lam);r=Math.atan(A*2*Math.PI/lam*Math.cos(2*Math.PI*u/lam))}
+      g.push({ch,x:gx,y:gy,r,sx:1,sy,bl:'middle',w:ln.ws[ci]})})});
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of g){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
+  const dx=500-(x0+x1)/2,dy=500-(y0+y1)/2;g.forEach(q=>{q.x+=dx;q.y+=dy});return{g,over:0}}
+
+function lay(){if(runCache.size>40000)runCache.clear();
+  if(S.mode==='box'){const r=layBoxFull();r.gd=(BOXES[S.bs]||BOXES.circle).d;return r}
+  if(S.mode==='warp'){const r=layWarp();r.fs=S.fs;return r}
+  const r=layPath();r.fs=S.fs;r.gd=(PATHS[S.ps]||PATHS.circle).d;return r}
+function bounds(L,withGuide){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const q of L.g){const rr=Math.max(q.w*q.sx/2,L.fs*.62*q.sy)+S.sw;x0=Math.min(x0,q.x-rr);y0=Math.min(y0,q.y-rr);x1=Math.max(x1,q.x+rr);y1=Math.max(y1,q.y+rr)}
+  if(withGuide&&L.gd){pe.setAttribute('d',L.gd);const b=pe.getBBox(),m=Math.max(3,L.fs*.05);x0=Math.min(x0,b.x-m);y0=Math.min(y0,b.y-m);x1=Math.max(x1,b.x+b.width+m);y1=Math.max(y1,b.y+b.height+m)}
+  return x0>x1?null:{x0,y0,x1,y1}}
+const stageInk=()=>getComputedStyle($('stage')).getPropertyValue('--ink').trim()||getComputedStyle(document.body).color;
+const stageBg=()=>getComputedStyle($('stage')).backgroundColor;
+function paint(ctx,L,k,ox,oy,bg,preview){
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height)}
+  ctx.setTransform(k,0,0,k,ox,oy);const ink=S.color||stageInk();
+  if(L.gd&&S.mode!=='warp'){const p=new Path2D(L.gd);
+    if(S.guide){ctx.lineWidth=Math.max(3,L.fs*.05);ctx.strokeStyle=ink;ctx.lineJoin='round';ctx.stroke(p)}
+    else if(preview){ctx.setLineDash([10,10]);ctx.lineWidth=2.5;ctx.strokeStyle='rgba(142,142,147,.55)';ctx.stroke(p);ctx.setLineDash([])}}
+  ctx.font=fontStr(L.fs);ctx.textAlign='center';ctx.fillStyle=ink;ctx.lineJoin='round';
+  for(const q of L.g){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.r);if(q.sy!==1||q.sx!==1)ctx.scale(q.sx,q.sy);ctx.textBaseline=q.bl;
+    if(S.sw>0){ctx.lineWidth=S.sw*2;ctx.strokeStyle=S.sc;ctx.strokeText(q.ch,0,0)}ctx.fillText(q.ch,0,0);ctx.restore()}}
+let raf=0,loadingKey='';
+function redraw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(drawShape)}
+function drawShape(){
+  if(tab!=='shape')return;const cv=$('cv'),st=$('stage'),cw=st.clientWidth,ch=st.clientHeight;if(!cw)return;
+  const f=fontStr(40);if(!document.fonts.check(f,S.text)&&loadingKey!==f+S.text){loadingKey=f+S.text;document.fonts.load(f,S.text).then(redraw,()=>{})}
+  const L=lay(),dpr=Math.min(3,devicePixelRatio||1);cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
+  let b=bounds(L,true)||{x0:0,y0:0,x1:1000,y1:1000},vx0,vy0,vw,vh;
+  if(S.mode==='warp'){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;vw=Math.max(b.x1-b.x0,500)*1.15;vh=Math.max(b.y1-b.y0,500)*1.15;vx0=cx-vw/2;vy0=cy-vh/2}
+  else{vx0=Math.min(0,b.x0);vy0=Math.min(0,b.y0);vw=Math.max(1000,b.x1)-vx0;vh=Math.max(1000,b.y1)-vy0}
+  const k=Math.min(cv.width/vw,cv.height/vh)*.94;
+  paint(cv.getContext('2d'),L,k,(cv.width-vw*k)/2-vx0*k,(cv.height-vh*k)/2-vy0*k,null,true);
+  $('shint').textContent=!L.g.length?'輸入文字後就會出現在上面':L.over?'文字超出圖形了：縮小字級、減少文字，或關掉「平均排滿整圈」':S.mode==='box'&&S.auto?`自動字級 ${L.fs}`:'';
+  $('shint').classList.toggle('warn',!!L.over);
+  try{localStorage.setItem('fe-shape',JSON.stringify(S))}catch(e){}
+}
+new ResizeObserver(redraw).observe($('stage'));
+document.fonts.addEventListener('loadingdone',redraw);
+function exportCanvas(transparent){
+  const L=lay(),b=bounds(L,S.guide&&S.mode!=='warp');if(!b)return null;const pad=40,x0=b.x0-pad,y0=b.y0-pad,w=b.x1-b.x0+pad*2,h=b.y1-b.y0+pad*2;
+  const k=Math.min(3,2400/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);
+  paint(c.getContext('2d'),L,k,-x0*k,-y0*k,transparent?null:stageBg(),false);return c}
+function exportSVG(){
+  const L=lay(),b=bounds(L,S.guide&&S.mode!=='warp');if(!b)return'';const pad=40,x0=b.x0-pad,y0=b.y0-pad,w=b.x1-b.x0+pad*2,h=b.y1-b.y0+pad*2,R=v=>+v.toFixed(2);
+  const ink=S.color||stageInk(),f=sFam();
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${R(x0)} ${R(y0)} ${R(w)} ${R(h)}" width="${R(w)}" height="${R(h)}">`;
+  s+=`<rect x="${R(x0)}" y="${R(y0)}" width="${R(w)}" height="${R(h)}" fill="${esc(stageBg())}"/>`;
+  if(S.guide&&L.gd&&S.mode!=='warp')s+=`<path d="${L.gd}" fill="none" stroke="${esc(ink)}" stroke-width="${R(Math.max(3,L.fs*.05))}" stroke-linejoin="round"/>`;
+  s+=`<g font-family="${esc(/^(sans-serif|serif|monospace)$/.test(f.key)?f.key:"'"+f.key+"'")}" font-size="${R(L.fs)}" font-weight="${S.w}" font-style="${S.it?'italic':'normal'}" text-anchor="middle" fill="${esc(ink)}"${S.sw>0?` stroke="${esc(S.sc)}" stroke-width="${S.sw*2}" stroke-linejoin="round" paint-order="stroke"`:''}>`;
+  for(const q of L.g)s+=`<text transform="translate(${R(q.x)} ${R(q.y)}) rotate(${R(q.r*180/Math.PI)})${q.sy!==1?` scale(1 ${R(q.sy)})`:''}" dominant-baseline="${q.bl==='middle'?'central':'alphabetic'}">${esc(q.ch)}</text>`;
+  return s+'</g></svg>'}
+const SAFARI=/Apple/.test(navigator.vendor||'');
+async function copyBlob(blobP){
+  if(SAFARI)try{await navigator.clipboard.write([new ClipboardItem({'image/png':blobP})]);return true}catch(e){}  /* Safari 要在點擊當下交出 Promise */
+  const blob=await blobP;if(!blob)return false;
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);return true}catch(e){}
+  $('imgv').src=URL.createObjectURL(blob);return'sheet'}
+function copyShapePNG(transparent){const c=exportCanvas(transparent);if(!c){toast('先輸入文字');return Promise.resolve(null)}return copyBlob(new Promise(r=>c.toBlob(r,'image/png')))}
+async function copyStr(t){try{await navigator.clipboard.writeText(t);return true}catch(e){return legacy(null,t)}}
+
+/* 圖形頁控制項 */
+const SF={spos:['pos',v=>v+' %'],soff:['off',v=>(+v).toFixed(2)+' em'],spad:['pad',v=>v+' %'],slh:['lh',v=>(+v).toFixed(2)+' 倍'],samt:['amt',v=>v+' %'],sfs:['fs',v=>v+' px'],sls:['ls',v=>(+v).toFixed(2)+' em'],ssw:['sw',v=>v+' px']};
+const sfill=el=>{el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');$('o-'+el.id).value=SF[el.id][1](el.value)};
+for(const id in SF){const el=$(id);el.addEventListener('input',()=>{S[SF[id][0]]=+el.value;if(id==='sfs'&&S.auto){S.auto=false;$('sauto').checked=false}sfill(el);redraw()})}
+const TG={sflip:'flip',sfill:'fill',sauto:'auto',sguide:'guide'};
+for(const id in TG)$(id).addEventListener('change',e=>{S[TG[id]]=e.target.checked;redraw()});
+$('stext').addEventListener('input',e=>{S.text=e.target.value;redraw()});
+function shapeChips(){const set=S.mode==='box'?BOXES:PATHS,cur=S.mode==='box'?S.bs:S.ps;
+  $('shapes').innerHTML=Object.entries(set).map(([k,v])=>`<button data-s="${k}" class="${k===cur?'on':''}"><svg viewBox="-60 -60 1120 1120"><path d="${v.d}"/></svg>${v.n}</button>`).join('')}
+$('shapes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(S.mode==='box')S.bs=b.dataset.s;else{S.ps=b.dataset.s}syncShape();redraw()};
+function setMode(m){S.mode=m;syncShape();redraw()}
+$('smode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)};
+$('salign').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.align=b.dataset.v;syncShape();redraw()};
+$('swarp').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.warp=b.dataset.m;syncShape();redraw()};
+window.shapeFonts=()=>{const f=famChips($('sfam'),S.fam);styleChips($('sstyle'),f,S.w,S.it)};
+$('sfam').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add)return $('file').click();const f=famBy(b.dataset.k),s=nearest(f,S.w,S.it);S.fam=f.key;S.w=s.w;S.it=s.i;shapeFonts();redraw()};
+$('sstyle').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.w=+b.dataset.w;S.it=!!b.dataset.i;shapeFonts();redraw()};
+$('scol').innerHTML=swHTML(COLORS.slice(1).map(c=>c[0]),1,'scpick');$('ssc').innerHTML=swHTML(STC,0,'sspick');
+$('scol').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.color=b.dataset.c;marks($('scol'),S.color);redraw()};
+$('ssc').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sc=b.dataset.c;if(!S.sw){S.sw=2;$('ssw').value=2;sfill($('ssw'))}marks($('ssc'),S.sc);redraw()};
+$('scpick').addEventListener('input',e=>{S.color=e.target.value;marks($('scol'),S.color);redraw()});
+$('sspick').addEventListener('input',e=>{S.sc=e.target.value;marks($('ssc'),S.sc);redraw()});
+function syncShape(){
+  const mi=['path','box','warp'].indexOf(S.mode);segSet($('smode'),mi);
+  $('op-path').hidden=S.mode!=='path';$('op-box').hidden=S.mode!=='box';$('op-warp').hidden=S.mode!=='warp';$('shapes').hidden=S.mode==='warp';
+  $('r-sfill').hidden=!(PATHS[S.ps]||{}).c;$('flipTx').textContent=(PATHS[S.ps]||{}).c?'文字排在內側':'文字排在線下方';
+  shapeChips();segSet($('salign'),['center','left','justify'].indexOf(S.align));
+  $('swarp').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.warp));
+  for(const id in SF){$(id).value=S[SF[id][0]];sfill($(id))}
+  for(const id in TG)$(id).checked=!!S[TG[id]];
+  marks($('scol'),S.color);marks($('ssc'),S.sw?S.sc:'-');shapeFonts();
+}
+$('stext').value=S.text;syncShape();setPaper(paperBg,false);
+
 /* ---------- 複製 ---------- */
 function richHTML(){
   const cs=getComputedStyle(ed);
-  const st=`font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};line-height:${ed.style.lineHeight||1.8};letter-spacing:${cs.letterSpacing};color:${ed.style.color||'#000'}`;
+  const st=`font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};line-height:${ed.style.lineHeight||1.8};letter-spacing:${cs.letterSpacing};color:${ed.style.color||cs.color}${paperBg?`;background:${paperBg};padding:16px`:''}`;
   const c=ed.cloneNode(true);c.querySelectorAll('p').forEach(p=>{if(!p.style.margin)p.style.margin='0 0 .6em'});
   return `<div style="${esc(st)}">${c.innerHTML}</div>`;
 }
@@ -591,24 +913,23 @@ async function copyImg(){
   if(!window.html2canvas){toast('圖片元件還在載入，請稍候再試');return null}
   const bg=getComputedStyle(ed.parentElement).backgroundColor;
   const blobP=html2canvas(ed,{backgroundColor:bg,scale:Math.max(2,devicePixelRatio||1),logging:false}).then(cv=>new Promise(r=>cv.toBlob(r,'image/png')));
-  try{await navigator.clipboard.write([new ClipboardItem({'image/png':blobP})]);return true}catch(e){}
-  const blob=await blobP;
-  try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);return true}catch(e){}
-  $('imgv').src=URL.createObjectURL(blob);return 'sheet';
+  return copyBlob(blobP);
 }
 const COPY=[['text','#007AFF','純文字','只有文字內容',()=>copyText(null)],['rich','#FF9500','含格式','保留字型、粗細、行距、顏色',()=>copyText(richHTML())],['img','#AF52DE','圖片','PNG，字型外觀完全保留',copyImg]];
-$('copyList').innerHTML=COPY.map(([k,c,t,d],i)=>`<button class="row" data-i="${i}"><span class="sq" style="background:${c}">${svg(k)}</span><span class="tx"><b>${t}<small>${d}</small></b></span></button>`).join('');
+const SCOPY=[['img','#AF52DE','圖片','PNG，含背景色',()=>copyShapePNG(false)],['img','#30B0C7','透明背景圖片','PNG，去掉背景',()=>copyShapePNG(true)],['code','#FF9500','SVG','向量，可貼到 Figma、Illustrator（對方需裝同字型）',()=>copyStr(exportSVG())]];
+let curCopy=COPY;
+function renderCopy(){curCopy=tab==='shape'?SCOPY:COPY;$('copyList').innerHTML=curCopy.map(([k,c,t,d],i)=>`<button class="row" data-i="${i}"><span class="sq" style="background:${c}">${svg(k)}</span><span class="tx"><b>${t}<small>${d}</small></b></span></button>`).join('')}
 $('copyList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
-  const job=COPY[b.dataset.i][4]();let closedAt=Date.now();closeSheet();
+  const job=curCopy[b.dataset.i][4]();let closedAt=Date.now();closeSheet();
   const r=await job;const wait=Math.max(0,240-(Date.now()-closedAt));
   setTimeout(()=>{if(r===true)success();else if(r==='sheet')openSheet('sh-img');else if(r===false)toast('複製失敗，請選取文字後按 ⌘C／Ctrl+C')},wait)};
-$('bCopy').onclick=()=>openSheet('sh-copy');
+$('bCopy').onclick=()=>{renderCopy();openSheet('sh-copy')};
 
 /* ---------- 設定 ---------- */
 const SET=[['eraser','#30B0C7','清除所有格式',0,()=>{snap();stripAll();ed.removeAttribute('style');save();toast('已清除所有格式')}],
  ['reset','#5856D6','還原範例文字',0,()=>{snap();ed.innerHTML=SAMPLE;save();toast('已還原範例')}],
  ['trash','#FF3B30','清空內容',1,()=>{snap();ed.innerHTML='<p><br></p>';save();toast('已清空，可到樣式卡片按復原')}],
- ['trash','#FF3B30','移除所有匯入字型',1,()=>{custom.forEach(f=>document.fonts.delete(f.ff));custom=[];dbPut();renderFonts();toast('已移除所有匯入字型')}]];
+ ['trash','#FF3B30','移除所有匯入字型',1,()=>{faces.forEach(f=>document.fonts.delete(f.ff));faces=[];dbPut();renderFonts();shapeFonts();toast('已移除所有匯入字型')}]];
 $('setList').innerHTML=SET.map(([k,c,t,d],i)=>`<button class="row" data-i="${i}"><span class="sq" style="background:${c}">${svg(k)}</span><span class="tx"><b class="${d?'red':''}">${t}</b></span></button>`).join('');
 $('setList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const it=SET[b.dataset.i],lb=b.querySelector('b');
   if(it[3]&&!b.dataset.arm){b.dataset.arm=1;lb.textContent='再按一次確認';setTimeout(()=>{delete b.dataset.arm;lb.textContent=it[2]},2600);return}
