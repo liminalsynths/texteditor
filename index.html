@@ -180,6 +180,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .stage{position:sticky;top:calc(env(safe-area-inset-top) + 56px);z-index:3;min-height:0;height:min(44vh,calc(100vw - 32px),528px);padding:0;overflow:hidden;box-shadow:0 12px 30px -14px rgba(0,0,0,.3)}
 #cv{width:100%;height:100%;display:block}
 [hidden]{display:none!important}
+/* 深色稿紙時，框外改深灰、介面跟著轉深色，看得出打字範圍 */
+body.dk{color-scheme:dark;--bg:#2C2C2E}
 #shint.warn{color:var(--red)}
 .field{display:block;width:100%;border:0;border-radius:22px;background:var(--card);color:var(--l1);font:17px/1.45 var(--sf);padding:14px 18px;resize:vertical;min-height:56px;outline:none}
 .field:focus{box-shadow:0 0 0 2px var(--blue)}
@@ -714,6 +716,7 @@ const lum=c=>{const n=(norm(c).match(/[\d.]+/g)||[255,255,255]).map(Number);retu
 let paperBg='';try{paperBg=localStorage.getItem('fe-bg')||''}catch(e){}
 function setPaper(c,store=true){paperBg=c;
   document.querySelectorAll('.paper').forEach(p=>{p.style.background=c||'';if(c)p.style.setProperty('--ink',lum(c)<.5?'#FFFFFF':'#000000');else p.style.removeProperty('--ink')});
+  body.classList.toggle('dk',!!c&&lum(c)<.5);
   marks($('swPaper'),c||'');if(store)try{localStorage.setItem('fe-bg',c)}catch(e){}redraw()}
 $('swPaper').innerHTML=swHTML(PAPERS,1,'ppick');
 $('swPaper').onclick=e=>{const b=e.target.closest('button');if(b)setPaper(b.dataset.c)};
