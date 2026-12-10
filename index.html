@@ -280,6 +280,8 @@ body.lt{color-scheme:light}body.dk{color-scheme:dark}
     <div class="sr"><div class="sl"><span>字級</span><output class="num" id="o-sfs"></output></div><input type="range" id="sfs" min="16" max="400" step="1"></div>
     <div class="sr"><div class="sl"><span>字距</span><output class="num" id="o-sls"></output></div><input type="range" id="sls" min="-0.5" max="1" step="0.01"></div>
    </div>
+   <div class="ghead">英文大小寫</div>
+   <div class="seg" id="scase" style="--n:4;--i:0"><i></i><button data-c="none">原樣</button><button data-c="uppercase">ABC</button><button data-c="lowercase">abc</button><button data-c="capitalize">Abc</button></div>
    <div class="ghead">文字顏色</div>
    <div class="sgrp"><div class="sws" id="scol"></div></div>
    <div class="ghead">外框線</div>
@@ -330,6 +332,8 @@ body.lt{color-scheme:light}body.dk{color-scheme:dark}
     <div class="sr"><div class="sl"><span>字級</span><output class="num" id="o-size"></output></div><input type="range" id="size" min="8" max="200" step="1"></div>
     <div class="sr"><div class="sl"><span>字距</span><output class="num" id="o-ls"></output></div><input type="range" id="ls" min="-0.5" max="1" step="0.01"></div>
    </div>
+   <div class="ghead">英文大小寫</div>
+   <div class="seg" id="case" style="--n:4;--i:0"><i></i><button data-c="none">原樣</button><button data-c="uppercase">ABC</button><button data-c="lowercase">abc</button><button data-c="capitalize">Abc</button></div>
    <div class="ghead">文字顏色</div>
    <div class="sgrp"><div class="sws" id="sws"></div></div>
   </div>
@@ -671,6 +675,7 @@ function syncUI(){
   const col=(upTo(el,n=>n.style&&n.style.color)||{style:{}}).style.color||'';
   marks($('sws'),col);marks($('swStroke'),stW?stC:'-');
   const al=bcs.textAlign.replace('start','left').replace('end','right');segSet($('align'),['left','center','right','justify'].indexOf(al)<0?0:['left','center','right','justify'].indexOf(al));
+  segSet($('case'),Math.max(0,CASES.indexOf(cs.textTransform)));
   const deco=new Set();upTo(el,n=>{(n.style.textDecorationLine||'').split(' ').forEach(d=>d&&deco.add(d));return false});
   const st={italic:cs.fontStyle==='italic',underline:deco.has('underline'),strike:deco.has('line-through'),hollow:cs.color==='rgba(0, 0, 0, 0)'};
   $('tgs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]));
@@ -708,6 +713,8 @@ $('swBg').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();set
 picker('cpick',setColor);picker('spick',setStroke);picker('bpick',setBg);
 $('align').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();apply('textAlign',b.dataset.a);syncUI()};
 $('bgMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();bgM=b.dataset.m;apply(bgP());syncUI()};
+const CASES=['none','uppercase','lowercase','capitalize'];
+$('case').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();apply('textTransform',b.dataset.c);syncUI()};
 $('shadow').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();apply('textShadow',SHADOW[b.dataset.m]);syncUI()};
 $('tgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();const on=b.getAttribute('aria-pressed')!=='true',k=b.dataset.k;
   if(k==='italic')apply('fontStyle',on?'italic':'');
@@ -760,7 +767,7 @@ const MODE_DEF={path:{text:'胖可丁Ex・圖形文字・沿著圓形排列・',
  box:{text:'天地玄黃，宇宙洪荒。日月盈昃，辰宿列張。寒來暑往，秋收冬藏。',fs:72,ls:0.02,w:500,it:false,lh:1.35,pad:6,align:'center',auto:true},
  warp:{text:'胖可丁Ex\n圖形文字',fs:150,ls:0.02,w:800,it:false,amt:40,warp:'up'}};
 const PER={path:Object.keys(MODE_DEF.path),box:Object.keys(MODE_DEF.box),warp:Object.keys(MODE_DEF.warp)};
-const SHARED={mode:'path',ps:'circle',bs:'rrect',fam:'Noto Sans TC',color:'',sw:0,sc:'#000000',guide:false};
+const SHARED={mode:'path',ps:'circle',bs:'rrect',fam:'Noto Sans TC',color:'',sw:0,sc:'#000000',guide:false,tcase:'none'};
 const SD=Object.assign({},MODE_DEF.warp,MODE_DEF.box,MODE_DEF.path,SHARED);
 let S=Object.assign({},SD);try{Object.assign(S,JSON.parse(localStorage.getItem('fe-shape2')||'{}'))}catch(e){}
 const hs=document.createElementNS(SVGNS,'svg');hs.setAttribute('style','position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;visibility:hidden');
@@ -778,7 +785,7 @@ const isSp=t=>/^\s+$/.test(t);
 
 function layPath(){
   const sh=PATHS[S.ps]||PATHS.circle;pe.setAttribute('d',sh.d);const L=pe.getTotalLength();
-  const chars=[...S.text.replace(/\s*\n\s*/g,' ')];const g=[];let over=0;if(!chars.length)return{g,over};
+  const chars=[...TX().replace(/\s*\n\s*/g,' ')];const g=[];let over=0;if(!chars.length)return{g,over};
   mc.font=fontStr(S.fs);const lsp=S.ls*S.fs,ws=chars.map(c=>mc.measureText(c).width),sum=ws.reduce((a,b)=>a+b,0);
   let adv=ws.map(w=>w+lsp),T=sum+lsp*chars.length;
   if(sh.c&&S.fill){const e=(L-sum)/chars.length;adv=ws.map(w=>w+e);T=L;if(sum>L)over=1}
@@ -794,7 +801,7 @@ function layPath(){
 
 function layBox(fs,y0){
   const k=S.bs,p2d=new Path2D((BOXES[k]||BOXES.circle).d),pad=S.pad*10,lh=fs*S.lh;mc.font=fontStr(fs);const lsp=S.ls*fs;
-  const tw=t=>mc.measureText(t).width+lsp*[...t].length,tk=tokens(S.text);let i=0,y=y0,guard=0;const lines=[];
+  const tw=t=>mc.measureText(t).width+lsp*[...t].length,tk=tokens(TX());let i=0,y=y0,guard=0;const lines=[];
   const span=yy=>{let l=-1e9,r=1e9;for(const sy of[yy+lh*.12-pad*.5,yy+lh*.5,yy+lh*.88+pad*.5]){const run=runAt(k,p2d,sy);if(!run)return null;l=Math.max(l,run[0]);r=Math.min(r,run[1])}l+=pad;r-=pad;return r-l>=fs*2.2?[l,r]:null};
   while(i<tk.length&&y+lh<=1000&&guard++<3000){
     const sp=span(y);if(!sp){y+=Math.max(2,lh*.2);continue}
@@ -821,7 +828,7 @@ function layBoxFull(){
 
 function layWarp(){
   const fs=S.fs;mc.font=fontStr(fs);const lsp=S.ls*fs,lh=fs*1.32,g=[];
-  const info=S.text.split('\n').map(t=>[...t.trim()]).filter(l=>l.length).map(cs=>{const ws=cs.map(c=>mc.measureText(c).width);return{cs,ws,W:ws.reduce((a,b)=>a+b,0)+lsp*(cs.length-1)}});
+  const info=TX().split('\n').map(t=>[...t.trim()]).filter(l=>l.length).map(cs=>{const ws=cs.map(c=>mc.measureText(c).width);return{cs,ws,W:ws.reduce((a,b)=>a+b,0)+lsp*(cs.length-1)}});
   if(!info.length)return{g,over:0};
   const Wm=Math.max(...info.map(x=>x.W)),n=info.length,amt=S.amt/100;
   info.forEach((ln,li)=>{const yl=(li-(n-1)/2)*lh;let x=-ln.W/2;
@@ -835,6 +842,7 @@ function layWarp(){
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of g){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
   const dx=500-(x0+x1)/2,dy=500-(y0+y1)/2;g.forEach(q=>{q.x+=dx;q.y+=dy});return{g,over:0}}
 
+function TX(){const t=S.text;switch(S.tcase){case'uppercase':return t.toUpperCase();case'lowercase':return t.toLowerCase();case'capitalize':return t.replace(/(^|[^\p{L}\p{N}'’])(\p{L})/gu,(m,a,c)=>a+c.toUpperCase());default:return t}}
 function lay(){if(runCache.size>40000)runCache.clear();
   if(S.mode==='box'){const r=layBoxFull();r.gd=(BOXES[S.bs]||BOXES.circle).d;return r}
   if(S.mode==='warp'){const r=layWarp();r.fs=S.fs;return r}
@@ -915,7 +923,8 @@ $('scol').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.color=b.
 $('ssc').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sc=b.dataset.c;if(!S.sw){S.sw=2;$('ssw').value=2;sfill($('ssw'))}marks($('ssc'),S.sc);redraw()};
 $('scpick').addEventListener('input',e=>{S.color=e.target.value;marks($('scol'),S.color);redraw()});
 $('sspick').addEventListener('input',e=>{S.sc=e.target.value;marks($('ssc'),S.sc);redraw()});
-function syncShape(){
+$('scase').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tcase=b.dataset.c;syncShape();redraw()};
+function syncShape(){segSet($('scase'),Math.max(0,['none','uppercase','lowercase','capitalize'].indexOf(S.tcase||'none')));
   const mi=['path','box','warp'].indexOf(S.mode);segSet($('smode'),mi);
   $('op-path').hidden=S.mode!=='path';$('op-box').hidden=S.mode!=='box';$('op-warp').hidden=S.mode!=='warp';$('shapes').hidden=S.mode==='warp';
   $('r-sfill').hidden=!(PATHS[S.ps]||{}).c;$('flipTx').textContent=(PATHS[S.ps]||{}).c?'文字排在內側':'文字排在線下方';
@@ -970,7 +979,7 @@ const LOREM='<p>天地玄黃，宇宙洪荒。日月盈昃，辰宿列張。寒�
 $('bAll').onclick=()=>{ed.focus();const r=document.createRange();r.selectNodeContents(ed);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);saved=r.cloneRange();lastSpans=null;toast('已全選，按 Aa 調整')};
 $('bAllS').onclick=()=>{const t=$('stext');t.focus();t.setSelectionRange(0,t.value.length);toast('已全選文字')};
 const LOREMS={path:'天地玄黃・宇宙洪荒・Lorem ipsum dolor・',box:'天地玄黃，宇宙洪荒。日月盈昃，辰宿列張。Lorem ipsum dolor sit amet, consectetur adipiscing elit.',warp:'天地玄黃\nLorem Ipsum'};
-$('bResetS').onclick=()=>{Object.assign(S,MODE_DEF[S.mode],{text:S.text,fam:'Noto Sans TC',color:'',sw:0,sc:'#000000',guide:false});if(S.per)delete S.per[S.mode];syncShape();redraw();toast('已還原預設樣式')};
+$('bResetS').onclick=()=>{Object.assign(S,MODE_DEF[S.mode],{text:S.text,fam:'Noto Sans TC',color:'',sw:0,sc:'#000000',guide:false,tcase:'none'});if(S.per)delete S.per[S.mode];syncShape();redraw();toast('已還原預設樣式')};
 $('bLoremS').onclick=()=>{S.text=$('stext').value=LOREMS[S.mode]||LOREMS.path;redraw();toast('已重設假字')};
 $('bLorem').onclick=()=>{snap();ed.innerHTML=LOREM;saved=null;lastSpans=null;save();toast('已重設假字，可在樣式卡片按 ↶ 復原')};
 
