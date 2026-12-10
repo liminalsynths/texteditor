@@ -47,17 +47,17 @@ svg{display:block}
 body.sheet-on #app{transform:translateY(calc(env(safe-area-inset-top) + 12px)) scale(.93);border-radius:38px}
 .wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 56px) 16px calc(env(safe-area-inset-bottom) + 120px)}
 .nav{position:sticky;top:0;z-index:4;height:calc(env(safe-area-inset-top) + 52px);margin:calc(-56px - env(safe-area-inset-top)) -16px 4px;padding:env(safe-area-inset-top) 16px 0;display:flex;align-items:center;justify-content:flex-end;gap:10px;transition:background .3s,box-shadow .3s}
-.nav .ct{position:absolute;left:20px;font-weight:600;font-size:17px;opacity:0;transition:opacity .25s var(--ease)}
-/* 捲動時頂端不用實色底與分隔線，改成由上往下淡出的漸層＋模糊 */
-.nav::before{content:"";position:absolute;inset:0 0 -36px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s var(--ease);
- background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 94%,transparent) 0,color-mix(in srgb,var(--bg) 78%,transparent) 50%,color-mix(in srgb,var(--bg) 30%,transparent) 80%,transparent 100%);
- -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
- -webkit-mask:linear-gradient(to bottom,#000 55%,transparent);mask:linear-gradient(to bottom,#000 55%,transparent)}
-.sc .nav::before{opacity:1}
-.sc .nav .ct{opacity:1}
+.nav .ct{position:absolute;left:20px;font-weight:600;font-size:17px}
+/* 捲動邊緣：漸進式模糊（上強下弱、無色塊、無分隔線），強度跟著捲動距離連續變化 */
+.edge{position:absolute;left:0;right:0;top:0;height:calc(100% + 40px);z-index:-1;pointer-events:none}
+.edge i{position:absolute;inset:0;opacity:var(--p,0);will-change:opacity}
+.edge i:nth-child(1){-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);-webkit-mask:linear-gradient(#000 0,#000 55%,transparent 100%);mask:linear-gradient(#000 0,#000 55%,transparent 100%)}
+.edge i:nth-child(2){-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask:linear-gradient(#000 0,#000 45%,transparent 82%);mask:linear-gradient(#000 0,#000 45%,transparent 82%)}
+.edge i:nth-child(3){-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask:linear-gradient(#000 0,#000 32%,transparent 66%);mask:linear-gradient(#000 0,#000 32%,transparent 66%)}
+.edge i:nth-child(4){-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 0,#000 18%,transparent 50%);mask:linear-gradient(#000 0,#000 18%,transparent 50%)}
+.nav .ct{opacity:var(--t,0);transition:none}
 .cb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--l1)}
-.lt{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:4px 4px 14px;transition:opacity .25s}
-.sc .lt{opacity:0}
+.lt{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:4px 4px 14px;opacity:calc(1 - var(--t,0))}
 .sub{color:var(--l2);font-size:13px;margin:8px 16px 0;line-height:1.4}
 .ghead{color:var(--l2);font-size:13px;margin:22px 16px 7px}
 
@@ -250,7 +250,7 @@ body.th-lt{color-scheme:light}body.th-dk{color-scheme:dark}
 <body>
 <div id="app">
  <div class="wrap">
-  <div class="nav"><span class="ct" id="ct">編輯</span>
+  <div class="nav"><div class="edge" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="ct" id="ct">編輯</span>
    <button class="cb glass" id="bBg" aria-label="切換白／灰／深色背景"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
    <button class="cb glass" id="bCopy" aria-label="複製"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg></button>
    <button class="cb glass" id="bSet" aria-label="設定"><svg class="ic" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -459,11 +459,16 @@ function setTab(t){
   tab=t;$('pg-edit').hidden=t!=='edit';$('pg-fonts').hidden=t!=='fonts';$('pg-shape').hidden=t!=='shape';
   document.querySelectorAll('.tabs button').forEach((b,i)=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);if(on)$('pill').style.transform=`translateX(${i*76}px)`});
   $('fab').innerHTML=FAB[t][0];$('fab').setAttribute('aria-label',FAB[t][1]);
-  $('ct').textContent={edit:'',shape:'圖形文字',fonts:'字型'}[t];app.scrollTop=0;onScroll();if(t==='fonts')renderFonts();if(t==='shape'){redraw();showOn($('sfam'));showOn($('sstyle'))}
+  $('ct').textContent={edit:'',shape:'圖形文字',fonts:'字型'}[t];app.scrollTop=0;applyScroll();if(t==='fonts')renderFonts();if(t==='shape'){redraw();showOn($('sfam'));showOn($('sstyle'))}
 }
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
-function onScroll(){body.classList.toggle('sc',app.scrollTop>38)}
-app.addEventListener('scroll',onScroll,{passive:true});
+/* 捲動驅動：模糊強度 p 在前 32px 內從 0→1；大標題與小標題在 10–40px 間交叉淡入淡出（大標題剛好捲到導覽列下方時換手） */
+let scRaf=0,lastP=-1,lastT=-1;
+function applyScroll(){scRaf=0;const y=Math.max(0,app.scrollTop),cl=v=>v<0?0:v>1?1:v;
+  const e=t=>t*t*(3-2*t),p=+e(cl(y/32)).toFixed(3),t=+e(cl((y-10)/30)).toFixed(3);
+  if(p!==lastP){app.style.setProperty('--p',p);lastP=p}if(t!==lastT){app.style.setProperty('--t',t);lastT=t}}
+function onScroll(){if(!scRaf)scRaf=requestAnimationFrame(applyScroll)}
+app.addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);applyScroll();
 $('fab').onclick=async()=>{if(tab==='edit')return openStyle();if(tab==='fonts')return $('file').click();const r=await copyShapePNG(false);if(r===true)success();else if(r==='sheet')openSheet('sh-img');else if(r===false)toast('複製失敗')};
 
 /* ---------- Sheet（可拖曳） ---------- */
