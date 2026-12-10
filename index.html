@@ -195,7 +195,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 #pg-edit .paper:focus-within::before{background:linear-gradient(180deg,var(--rimF),var(--rimA) 45%,var(--rimA) 60%,var(--rimF))}
 #pg-edit .paper:focus-within{box-shadow:0 0 0 4px light-dark(rgba(0,0,0,.04),rgba(255,255,255,.05)),0 18px 40px -24px rgba(0,0,0,.4)}
 /* 白底／深色稿紙時，整個介面跟著轉淺色／深色 */
-body.lt{color-scheme:light}body.dk{color-scheme:dark}
+body.th-lt{color-scheme:light}body.th-dk{color-scheme:dark}
 #shint.warn{color:var(--red)}
 .field{display:block;width:100%;border:0;border-radius:22px;background:var(--card);color:var(--l1);font:17px/1.45 var(--sf);padding:14px 18px;resize:vertical;min-height:56px;outline:none}
 .field:focus{box-shadow:0 0 0 2px var(--blue)}
@@ -551,7 +551,7 @@ async function addFace(buf,file,store=true){
 function curFont(){return first(getComputedStyle(ed).fontFamily)}
 function renderFonts(){
   const cf=curFont(),cust=customFams();
-  const row=(f,i,swp)=>`<button class="row${f.key===cf?' on':''}"${swp?'':` data-k="${esc(f.key)}"`}><span class="sq" style="background:${PAL[i%PAL.length]};font-family:${esc(f.css)}">Aa</span><span class="tx"><b><span class="fn" style="font-family:${esc(f.css)}">${esc(f.name)}　胖可丁Ex</span><small>${esc(f.styles.map(s=>s.label).join(' · '))}</small></b>${svg('check','ic chk')}</span></button>`;
+  const row=(f,i,swp)=>`<button class="row${f.key===cf?' on':''}"${swp?'':` data-k="${esc(f.key)}"`}><span class="sq" style="background:${PAL[i%PAL.length]};font-family:${esc(f.css)}">Aa</span><span class="tx"><b><span class="fn" style="font-family:${esc(f.css)}">${esc(f.name)}　胖可丁Ex</span><small>${esc(f.styles.length>3?f.styles[0].label+' – '+f.styles[f.styles.length-1].label+'・'+f.styles.length+' 種粗細':f.styles.map(s=>s.label).join(' · '))}</small></b>${svg('check','ic chk')}</span></button>`;
   $('mine').innerHTML=cust.length?`<ul class="grp">${cust.map((f,i)=>`<li class="sw" data-k="${esc(f.key)}"><div class="del" role="button" aria-label="刪除">${svg('trash')}</div>${row(f,i,1)}</li>`).join('')}</ul>`
     :`<div class="empty"><b>還沒有匯入字型</b>按右下角 ＋，選擇 .ttf .otf .woff .woff2 檔<br>同一家族的 Light、Bold 等檔案可以一次選多個</div>`;
   $('built').innerHTML=BUILTIN.map((f,i)=>`<li>${row(f,i+3)}</li>`).join('');
@@ -754,7 +754,7 @@ const lum=c=>{const n=(norm(c).match(/[\d.]+/g)||[255,255,255]).map(Number);retu
 let paperBg='';try{paperBg=localStorage.getItem('fe-bg')||''}catch(e){}
 function setPaper(c,store=true){paperBg=c;
   document.querySelectorAll('.paper').forEach(p=>{p.style.background=c||'';p.classList.toggle('darkp',!!c&&lum(c)<.5);p.classList.toggle('lightp',!!c&&lum(c)>=.5);if(c)p.style.setProperty('--ink',lum(c)<.5?'#FFFFFF':'#000000');else p.style.removeProperty('--ink')});
-  body.classList.toggle('dk',!!c&&lum(c)<.5);body.classList.toggle('lt',!!c&&lum(c)>=.5);
+  body.classList.toggle('th-dk',!!c&&lum(c)<.5);body.classList.toggle('th-lt',!!c&&lum(c)>=.5);
   marks($('swPaper'),c||'');if(store)try{localStorage.setItem('fe-bg',c)}catch(e){}redraw()}
 $('swPaper').innerHTML=swHTML(PAPERS,1,'ppick');
 $('swPaper').onclick=e=>{const b=e.target.closest('button');if(b)setPaper(b.dataset.c)};
