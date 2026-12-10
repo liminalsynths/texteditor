@@ -215,9 +215,12 @@ body.th-lt{color-scheme:light}body.th-dk{color-scheme:dark}
 .shp button{display:flex;align-items:center;gap:8px;font-family:var(--sf);font-size:15px;font-weight:600;padding:0 16px 0 12px;max-width:none}
 .shp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:80;stroke-linejoin:round;stroke-linecap:round;flex:none}
 .fbox{background:var(--sgrp);border-radius:26px;overflow:hidden;margin:4px 0 12px}
+.fbox .chips{position:relative}
 #pg-shape .fbox{background:var(--card)}
 .fbox .chips{margin:0;padding:12px 12px;scroll-padding:0 12px;-webkit-mask:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
-.fbox .chips.sty{padding-top:10px;box-shadow:inset 0 .5px 0 var(--sep)}
+.fbox .chips.sty{margin:0 12px 12px;padding:5px;gap:4px;border-radius:999px;background:var(--fill);-webkit-mask:none;mask:none;scroll-padding:0 5px}
+.fbox .chips.sty button,#pg-shape .fbox .chips.sty button{background:transparent;height:34px;padding:0 14px}
+.fbox .chips.sty button.on,#pg-shape .fbox .chips.sty button.on{background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .fbox .chips button,#pg-shape .fbox .chips button{background:var(--fill)}
 .fbox .chips button.on,#pg-shape .fbox .chips button.on{background:var(--blue);color:#fff}
 .fbox .chips:empty{display:none}
@@ -451,7 +454,7 @@ function setTab(t){
   tab=t;$('pg-edit').hidden=t!=='edit';$('pg-fonts').hidden=t!=='fonts';$('pg-shape').hidden=t!=='shape';
   document.querySelectorAll('.tabs button').forEach((b,i)=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);if(on)$('pill').style.transform=`translateX(${i*76}px)`});
   $('fab').innerHTML=FAB[t][0];$('fab').setAttribute('aria-label',FAB[t][1]);
-  $('ct').textContent={edit:'',shape:'圖形文字',fonts:'字型'}[t];app.scrollTop=0;onScroll();if(t==='fonts')renderFonts();if(t==='shape')redraw();
+  $('ct').textContent={edit:'',shape:'圖形文字',fonts:'字型'}[t];app.scrollTop=0;onScroll();if(t==='fonts')renderFonts();if(t==='shape'){redraw();showOn($('sfam'));showOn($('sstyle'))}
 }
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
 function onScroll(){body.classList.toggle('sc',app.scrollTop>38)}
@@ -560,8 +563,9 @@ function renderFonts(){
 function curStyle(){const cs=getComputedStyle(scopeNode());return{key:first(cs.fontFamily),w:+cs.fontWeight,i:cs.fontStyle==='italic'}}
 function famChips(box,curKey){const fs=allFams(),cur=fs.find(f=>f.key===curKey)||BUILTIN[0];
   box.innerHTML=fs.map(f=>`<button data-k="${esc(f.key)}" class="${f===cur?'on':''}" style="font-family:${esc(f.css)}">${esc(f.name)}</button>`).join('')+`<button class="add" data-add="1">${svg('plus')}匯入</button>`;return cur}
-function styleChips(box,f,w,i){box.innerHTML=f.styles.map(s=>`<button data-w="${s.w}" data-i="${s.i?1:''}" class="${s.w===w&&s.i===i?'on':''}" style="font-family:${esc(f.css)};font-weight:${s.w};font-style:${s.i?'italic':'normal'}">${esc(s.label)}</button>`).join('')}
-function renderChips(){const c=curStyle(),f=famChips($('chips'),c.key);styleChips($('styles'),f,c.w,c.i)}
+function styleChips(box,f,w,i){box.innerHTML=f.styles.map(s=>`<button data-w="${s.w}" data-i="${s.i?1:''}" class="${s.w===w&&s.i===i?'on':''}" style="font-family:${esc(f.css)};font-weight:${s.w};font-style:${s.i?'italic':'normal'}">${esc(s.label)}</button>`).join('');showOn(box)}
+function showOn(box){const go=()=>{const o=box.querySelector('.on');if(!o||!box.clientWidth)return;const l=o.offsetLeft-(box.clientWidth-o.offsetWidth)/2;box.scrollTo({left:Math.max(0,l),behavior:'instant'})};go();requestAnimationFrame(go)}
+function renderChips(){const c=curStyle(),f=famChips($('chips'),c.key);styleChips($('styles'),f,c.w,c.i);showOn($('chips'))}
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add)return $('file').click();
   const f=famBy(b.dataset.k),c=curStyle(),s=nearest(f,c.w,c.i);snap();apply({fontFamily:f.css,fontWeight:String(s.w),fontStyle:s.i?'italic':''});syncUI()};
 $('styles').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();apply({fontWeight:b.dataset.w,fontStyle:b.dataset.i?'italic':''});syncUI()};
@@ -931,7 +935,7 @@ function setMode(m){if(m===S.mode)return;S.per=S.per||{};S.per[S.mode]=Object.fr
 $('smode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)};
 $('salign').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.align=b.dataset.v;syncShape();redraw()};
 $('swarp').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.warp=b.dataset.m;syncShape();redraw()};
-window.shapeFonts=()=>{const f=famChips($('sfam'),S.fam);styleChips($('sstyle'),f,S.w,S.it)};
+window.shapeFonts=()=>{const f=famChips($('sfam'),S.fam);styleChips($('sstyle'),f,S.w,S.it);showOn($('sfam'))};
 $('sfam').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add)return $('file').click();const f=famBy(b.dataset.k),s=nearest(f,S.w,S.it);S.fam=f.key;S.w=s.w;S.it=s.i;shapeFonts();redraw()};
 $('sstyle').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.w=+b.dataset.w;S.it=!!b.dataset.i;shapeFonts();redraw()};
 $('scol').innerHTML=swHTML(COLORS.slice(1).map(c=>c[0]),1,'scpick');$('ssc').innerHTML=swHTML(STC,0,'sspick');
