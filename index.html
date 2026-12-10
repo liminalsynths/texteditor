@@ -32,6 +32,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{color:var(--l1);font:17px/1.45 var(--sf);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden}
 button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;cursor:pointer;transition:transform .25s var(--ease),opacity .2s}
 button:active{transform:scale(.96)}
@@ -67,7 +68,7 @@ body.sheet-on #app{transform:translateY(calc(env(safe-area-inset-top) + 12px)) s
 .row{display:flex;align-items:center;gap:14px;min-height:56px;padding-left:16px;background:var(--card);width:100%;text-align:left;position:relative}
 .row .tx{flex:1;align-self:stretch;display:flex;align-items:center;gap:8px;padding:12px 16px 12px 0;box-shadow:inset 0 -.5px 0 var(--sep)}
 li:last-child>.row .tx,.grp>.row:last-child .tx{box-shadow:none}
-.row .tx b{font-weight:400;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .tx b{font-size:17px;line-height:1.3;font-weight:400;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .tx small{display:block;color:var(--l2);font-size:13px;white-space:normal}
 .row .chk{color:var(--blue);opacity:0}.row.on .chk{opacity:1}
 .sq{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none;font-size:15px;line-height:1}
@@ -380,7 +381,7 @@ body.lt{color-scheme:light}body.dk{color-scheme:dark}
 <section class="sheet short" id="sh-copy" aria-label="複製">
  <div class="grab"><div class="sh"><span class="sp"></span><h2>複製</h2><button class="cb" data-close aria-label="關閉"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
  <div class="sb"><div class="grp" id="copyList"></div>
-  <p class="sub">含格式：貼到 Word、Pages、Google 文件會保留粗細與行距，但對方沒安裝這個字型就會換成預設字。圖片：字型外觀完全保留。</p></div>
+  <p class="sub" id="copyNote">含格式：貼到 Word、Pages、Google 文件會保留粗細與行距，但對方沒安裝這個字型就會換成預設字。圖片：字型外觀完全保留。</p></div>
 </section>
 
 <section class="sheet short" id="sh-set" aria-label="設定">
@@ -956,9 +957,10 @@ async function copyImg(){
   return copyBlob(blobP);
 }
 const COPY=[['text','#007AFF','純文字','只有文字內容',()=>copyText(null)],['rich','#FF9500','含格式','保留字型、粗細、行距、顏色',()=>copyText(richHTML())],['img','#AF52DE','圖片','PNG，字型外觀完全保留',copyImg]];
-const SCOPY=[['img','#AF52DE','圖片','PNG，含背景色',()=>copyShapePNG(false)],['img','#30B0C7','透明背景圖片','PNG，去掉背景',()=>copyShapePNG(true)],['code','#FF9500','SVG','向量，可貼到 Figma、Illustrator（對方需裝同字型）',()=>copyStr(exportSVG())]];
+const SCOPY=[['img','#AF52DE','圖片','PNG，含背景色',()=>copyShapePNG(false)],['img','#30B0C7','透明背景圖片','PNG，去掉背景',()=>copyShapePNG(true)],['code','#FF9500','SVG','向量，可貼到 Figma、Illustrator',()=>copyStr(exportSVG())]];
 let curCopy=COPY;
-function renderCopy(){curCopy=tab==='shape'?SCOPY:COPY;$('copyList').innerHTML=curCopy.map(([k,c,t,d],i)=>`<button class="row" data-i="${i}"><span class="sq" style="background:${c}">${svg(k)}</span><span class="tx"><b>${t}<small>${d}</small></b></span></button>`).join('')}
+const NOTE_E=$('copyNote').textContent,NOTE_S='圖片：哪裡都能貼，字型外觀完全保留。SVG：之後還能編輯，但對方電腦要裝同一套字型才會一樣。';
+function renderCopy(){curCopy=tab==='shape'?SCOPY:COPY;$('copyNote').textContent=tab==='shape'?NOTE_S:NOTE_E;$('copyList').innerHTML=curCopy.map(([k,c,t,d],i)=>`<button class="row" data-i="${i}"><span class="sq" style="background:${c}">${svg(k)}</span><span class="tx"><b>${t}<small>${d}</small></b></span></button>`).join('')}
 $('copyList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   const job=curCopy[b.dataset.i][4]();let closedAt=Date.now();closeSheet();
   const r=await job;const wait=Math.max(0,240-(Date.now()-closedAt));
