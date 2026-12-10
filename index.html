@@ -238,7 +238,10 @@ body.th-lt{color-scheme:light}body.th-dk{color-scheme:dark}
 #pg-shape .sgrp,#pg-shape .chips button,#pg-shape .tg button{background:var(--card)}
 #pg-shape .chips button.on,#pg-shape .tg button.on{background:var(--blue);color:#fff}
 #pg-shape .seg{margin-top:0}
-.row .fn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .tx b:has(.pvw){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
+.row .fn{grid-column:1;grid-row:1;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--sf);font-size:17px;font-weight:400;color:var(--l1);letter-spacing:0}
+.row .tx b:has(.pvw) small{grid-column:1;grid-row:2}
+.row .pvw{grid-column:2;grid-row:1/3;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:22px;line-height:1.3;margin:0;text-align:right;max-width:52vw;color:var(--l1)}
 .row .tx b small{font-family:var(--sf)}
 #pg-edit .paper{margin-top:8px}
 .under{margin-top:14px}
@@ -570,7 +573,7 @@ async function addFace(buf,file,store=true){
 function curFont(){return first(getComputedStyle(ed).fontFamily)}
 function renderFonts(){
   const cf=curFont(),cust=customFams();
-  const row=(f,i,swp)=>`<button class="row${f.key===cf?' on':''}"${swp?'':` data-k="${esc(f.key)}"`}><span class="sq" style="background:${PAL[i%PAL.length]};font-family:${esc(f.css)}">Aa</span><span class="tx"><b><span class="fn" style="font-family:${esc(f.css)}">${esc(f.name)}　胖可丁Ex</span><small>${esc(f.styles.length>3?f.styles[0].label+' – '+f.styles[f.styles.length-1].label+'・'+f.styles.length+' 種粗細':f.styles.map(s=>s.label).join(' · '))}</small></b>${svg('check','ic chk')}</span></button>`;
+  const row=(f,i,swp)=>`<button class="row${f.key===cf?' on':''}"${swp?'':` data-k="${esc(f.key)}"`}><span class="sq" style="background:${PAL[i%PAL.length]};font-family:${esc(f.css)}">Aa</span><span class="tx"><b><span class="fn">${esc(f.name)}</span><span class="pvw" style="font-family:${esc(f.css)}">胖可丁Ex</span><small>${esc(f.styles.length>3?f.styles[0].label+' – '+f.styles[f.styles.length-1].label+'・'+f.styles.length+' 種粗細':f.styles.map(s=>s.label).join(' · '))}</small></b>${svg('check','ic chk')}</span></button>`;
   $('mine').innerHTML=cust.length?`<ul class="grp">${cust.map((f,i)=>`<li class="sw" data-k="${esc(f.key)}"><div class="del" role="button" aria-label="刪除">${svg('trash')}</div>${row(f,i,1)}</li>`).join('')}</ul>`
     :`<div class="empty"><b>還沒有匯入字型</b>按右下角 ＋，選擇 .ttf .otf .woff .woff2 檔<br>同一家族的 Light、Bold 等檔案可以一次選多個</div>`;
   $('built').innerHTML=BUILTIN.map((f,i)=>`<li>${row(f,i+3)}</li>`).join('');
