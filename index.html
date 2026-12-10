@@ -235,7 +235,7 @@ body.lt{color-scheme:light}body.dk{color-scheme:dark}
 <div id="app">
  <div class="wrap">
   <div class="nav"><span class="ct" id="ct">編輯</span>
-   <button class="cb glass" id="bBg" aria-label="切換黑白背景"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+   <button class="cb glass" id="bBg" aria-label="切換白／灰／深色背景"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
    <button class="cb glass" id="bCopy" aria-label="複製"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg></button>
    <button class="cb glass" id="bSet" aria-label="設定"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.6" stroke-width="3.4" stroke-dasharray="2.8 3.17"/><circle cx="12" cy="12" r="6"/></svg></button>
   </div>
@@ -736,7 +736,10 @@ function setPaper(c,store=true){paperBg=c;
 $('swPaper').innerHTML=swHTML(PAPERS,1,'ppick');
 $('swPaper').onclick=e=>{const b=e.target.closest('button');if(b)setPaper(b.dataset.c)};
 $('ppick').addEventListener('input',e=>setPaper(e.target.value));
-$('bBg').onclick=()=>{const dark=lum(getComputedStyle(document.querySelector('.paper')).backgroundColor)<.5;setPaper(dark?'#FFFFFF':'#1C1C1E');toast(dark?'已切換為白底':'已切換為深色')};
+const BG_CYCLE=[['#FFFFFF','白底'],['#E9E9EE','灰底'],['#1C1C1E','深色']];
+$('bBg').onclick=()=>{const cur=(paperBg||'').toUpperCase();let i=BG_CYCLE.findIndex(x=>x[0]===cur);
+  if(i<0)i=lum(getComputedStyle(document.querySelector('.paper')).backgroundColor)<.5?2:0;
+  const n=BG_CYCLE[(i+1)%3];setPaper(n[0]);toast('已切換為'+n[1])};
 
 /* ---------- 圖形文字 ---------- */
 const SVGNS='http://www.w3.org/2000/svg';
