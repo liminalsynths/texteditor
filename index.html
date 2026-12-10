@@ -253,7 +253,7 @@ body.th-lt{color-scheme:light}body.th-dk{color-scheme:dark}
 
   <section id="pg-edit">
    <div class="paper"><div id="ed" contenteditable="true" spellcheck="false"><p>字是會呼吸的。同一句話，換一套字型、調一點行距，讀起來就是另一種語氣。</p><p>到「字型」分頁按 ＋ 匯入你的字型檔，再回來選取文字、按右下角的 Aa 調整。</p><p>The quick brown fox jumps over the lazy dog. 0123456789</p></div></div>
-   <div class="under"><div class="acts"><button class="pill2 glass" id="bAll"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5" stroke-dasharray="3 2.6"/><path d="M8 12.2l2.6 2.6L16 9.4"/></svg>全選</button><button class="pill2 glass" id="bLorem"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>重設假字</button></div><p class="sub">選取文字再按 Aa，只改那段；沒選取就改全文。</p></div>
+   <div class="under"><div class="acts"><button class="pill2 glass" id="bAll"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5" stroke-dasharray="3 2.6"/><path d="M8 12.2l2.6 2.6L16 9.4"/></svg>全選</button><button class="pill2 glass" id="bLorem"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>重設假字</button><button class="pill2 glass" id="bResetE"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/></svg>還原樣式</button></div><p class="sub">選取文字再按 Aa，只改那段；沒選取就改全文。</p></div>
   </section>
 
   <section id="pg-shape" hidden>
@@ -1002,6 +1002,7 @@ $('bAllS').onclick=()=>{const t=$('stext');t.focus();t.setSelectionRange(0,t.val
 const LOREMS={path:'天地玄黃・宇宙洪荒・Lorem ipsum dolor・',box:'天地玄黃，宇宙洪荒。日月盈昃，辰宿列張。Lorem ipsum dolor sit amet, consectetur adipiscing elit.',warp:'天地玄黃\nLorem Ipsum'};
 $('bResetS').onclick=()=>{Object.assign(S,MODE_DEF[S.mode],{text:S.text,fam:'Noto Sans TC',color:'',sw:0,sc:'#000000',guide:false,tcase:'none'});if(S.per)delete S.per[S.mode];syncShape();redraw();toast('已還原預設樣式')};
 $('bLoremS').onclick=()=>{S.text=$('stext').value=LOREMS[S.mode]||LOREMS.path;redraw();toast('已重設假字')};
+$('bResetE').onclick=()=>{snap();stripAll();ed.removeAttribute('style');saved=null;lastSpans=null;save();toast('已還原預設樣式，可在樣式卡片按 ↶ 復原')};
 $('bLorem').onclick=()=>{snap();ed.innerHTML=LOREM;saved=null;lastSpans=null;save();toast('已重設假字，可在樣式卡片按 ↶ 復原')};
 
 /* ---------- 啟動 ---------- */
