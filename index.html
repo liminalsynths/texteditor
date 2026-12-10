@@ -759,10 +759,10 @@ function setPaper(c,store=true){paperBg=c;
 $('swPaper').innerHTML=swHTML(PAPERS,1,'ppick');
 $('swPaper').onclick=e=>{const b=e.target.closest('button');if(b)setPaper(b.dataset.c)};
 $('ppick').addEventListener('input',e=>setPaper(e.target.value));
-const BG_CYCLE=[['#FFFFFF','白底'],['#E9E9EE','灰底'],['#1C1C1E','深色']];
+const BG_CYCLE=[['#FFFFFF','白底'],['#E9E9EE','灰底'],['#1C1C1E','黑底']];
 $('bBg').onclick=()=>{const cur=(paperBg||'').toUpperCase();let i=BG_CYCLE.findIndex(x=>x[0]===cur);
   if(i<0)i=lum(getComputedStyle(document.querySelector('.paper')).backgroundColor)<.5?2:0;
-  const n=BG_CYCLE[(i+1)%3];setPaper(n[0]);toast('已切換為'+n[1])};
+  const n=BG_CYCLE[(i+1)%3];setPaper(n[0]);toast(n[1])};
 
 /* ---------- 圖形文字 ---------- */
 const SVGNS='http://www.w3.org/2000/svg';
