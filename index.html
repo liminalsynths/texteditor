@@ -231,6 +231,7 @@ body.th-lt{color-scheme:light}body.th-dk{color-scheme:dark}
 .fbox{background:var(--sgrp);border-radius:26px;overflow:hidden;margin:4px 0 12px}
 .fbox .chips{position:relative}
 #pg-shape .fbox{background:var(--card)}
+#shapesBox{margin:12px 0}
 .fbox .chips{margin:0;padding:12px 12px;scroll-padding:0 12px;-webkit-mask:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
 .fbox .chips.sty{margin:0 12px 12px;padding:5px;gap:4px;border-radius:999px;background:var(--fill);-webkit-mask:none;mask:none;scroll-padding:0 5px}
 .fbox .chips.sty button,#pg-shape .fbox .chips.sty button{background:transparent;height:34px;padding:0 14px}
@@ -282,7 +283,7 @@ body.th-lt{color-scheme:light}body.th-dk{color-scheme:dark}
    <div class="acts" style="margin-top:12px"><button class="pill2 glass" id="bAllS"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5" stroke-dasharray="3 2.6"/><path d="M8 12.2l2.6 2.6L16 9.4"/></svg>全選</button><button class="pill2 glass" id="bLoremS"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>重設假字</button><button class="pill2 glass" id="bResetS"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/></svg>還原樣式</button></div>
    <div class="ghead">排列方式</div>
    <div class="seg" id="smode" style="--n:3;--i:0"><i></i><button data-v="path" class="sel">沿路徑</button><button data-v="box">框內排字</button><button data-v="warp">文字變形</button></div>
-   <div class="chips shp" id="shapes"></div>
+   <div class="fbox" id="shapesBox"><div class="chips shp" id="shapes"></div></div>
    <div class="sgrp" id="op-path">
     <div class="sr"><div class="sl"><span>位置</span><output class="num" id="o-spos"></output></div><input type="range" id="spos" min="0" max="100" step="0.5"></div>
     <div class="sr"><div class="sl"><span>離線距離</span><output class="num" id="o-soff"></output></div><input type="range" id="soff" min="-1" max="1" step="0.02"></div>
@@ -471,7 +472,7 @@ function setTab(t){
   tab=t;$('pg-edit').hidden=t!=='edit';$('pg-fonts').hidden=t!=='fonts';$('pg-shape').hidden=t!=='shape';
   document.querySelectorAll('.tabs button').forEach((b,i)=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);if(on)$('pill').style.transform=`translateX(${i*76}px)`});
   $('fab').innerHTML=FAB[t][0];$('fab').setAttribute('aria-label',FAB[t][1]);
-  $('ct').textContent={edit:'',shape:'圖形文字',fonts:'字型'}[t];app.scrollTop=0;applyScroll();if(t==='fonts')renderFonts();if(t==='shape'){redraw();showOn($('sfam'));showOn($('sstyle'))}
+  $('ct').textContent={edit:'',shape:'圖形文字',fonts:'字型'}[t];app.scrollTop=0;applyScroll();if(t==='fonts')renderFonts();if(t==='shape'){redraw();showOn($('sfam'));showOn($('sstyle'));showOn($('shapes'))}
 }
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
 /* 捲動驅動：模糊強度 p 在前 32px 內從 0→1；大標題與小標題在 10–40px 間交叉淡入淡出（大標題剛好捲到導覽列下方時換手） */
@@ -951,7 +952,7 @@ const TG={sflip:'flip',sfill:'fill',sauto:'auto',sguide:'guide'};
 for(const id in TG)$(id).addEventListener('change',e=>{S[TG[id]]=e.target.checked;redraw()});
 $('stext').addEventListener('input',e=>{S.text=e.target.value;redraw()});
 function shapeChips(){const set=S.mode==='box'?BOXES:PATHS,cur=S.mode==='box'?S.bs:S.ps;
-  $('shapes').innerHTML=Object.entries(set).map(([k,v])=>`<button data-s="${k}" class="${k===cur?'on':''}"><svg viewBox="-60 -60 1120 1120"><path d="${v.d}"/></svg>${v.n}</button>`).join('')}
+  $('shapes').innerHTML=Object.entries(set).map(([k,v])=>`<button data-s="${k}" class="${k===cur?'on':''}"><svg viewBox="-60 -60 1120 1120"><path d="${v.d}"/></svg>${v.n}</button>`).join('');showOn($('shapes'))}
 $('shapes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(S.mode==='box')S.bs=b.dataset.s;else{S.ps=b.dataset.s}syncShape();redraw()};
 function setMode(m){if(m===S.mode)return;S.per=S.per||{};S.per[S.mode]=Object.fromEntries(PER[S.mode].map(k=>[k,S[k]]));S.mode=m;Object.assign(S,MODE_DEF[m],S.per[m]||{});$('stext').value=S.text;syncShape();redraw()}
 $('smode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)};
@@ -968,7 +969,7 @@ $('sspick').addEventListener('input',e=>{S.sc=e.target.value;marks($('ssc'),S.sc
 $('scase').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tcase=b.dataset.c;syncShape();redraw()};
 function syncShape(){segSet($('scase'),Math.max(0,['none','uppercase','lowercase','capitalize'].indexOf(S.tcase||'none')));
   const mi=['path','box','warp'].indexOf(S.mode);segSet($('smode'),mi);
-  $('op-path').hidden=S.mode!=='path';$('op-box').hidden=S.mode!=='box';$('op-warp').hidden=S.mode!=='warp';$('shapes').hidden=S.mode==='warp';
+  $('op-path').hidden=S.mode!=='path';$('op-box').hidden=S.mode!=='box';$('op-warp').hidden=S.mode!=='warp';$('shapesBox').hidden=S.mode==='warp';
   $('r-sfill').hidden=!(PATHS[S.ps]||{}).c;$('flipTx').textContent=(PATHS[S.ps]||{}).c?'文字排在內側':'文字排在線下方';
   shapeChips();segSet($('salign'),['center','left','justify'].indexOf(S.align));
   $('swarp').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.warp));
