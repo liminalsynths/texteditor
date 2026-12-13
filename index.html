@@ -410,7 +410,7 @@ body.th-lt{color-scheme:light}body.th-dk{color-scheme:dark}
 <section class="sheet short" id="sh-copy" aria-label="複製">
  <div class="grab"><div class="sh"><span class="sp"></span><h2>複製</h2><button class="cb" data-close aria-label="關閉"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
  <div class="sb"><div class="grp" id="copyList"></div>
-  <p class="sub" id="copyNote">含格式：貼到 Word、Pages、Google 文件會保留粗細與行距，但對方沒安裝這個字型就會換成預設字。圖片：字型外觀完全保留。</p></div>
+  <p class="sub" id="copyNote">含格式：貼到 Word、Pages、Google 文件會保留粗細與行距，但對方沒安裝這個字型就會換成預設字。圖片：透明背景、大小剛好包住文字，字型外觀完全保留。</p></div>
 </section>
 
 <section class="sheet short" id="sh-set" aria-label="設定">
@@ -1001,11 +1001,20 @@ async function copyText(html){const text=plain();
   catch(e){return legacy(html,text)}}
 async function copyImg(){
   if(!window.html2canvas){toast('圖片元件還在載入，請稍候再試');return null}
-  const bg=getComputedStyle(ed.parentElement).backgroundColor;
-  const blobP=html2canvas(ed,{backgroundColor:bg,scale:Math.max(2,devicePixelRatio||1),logging:false}).then(cv=>new Promise(r=>cv.toBlob(r,'image/png')));
+  if(!ed.innerText.trim()){toast('先輸入文字');return null}
+  /* 透明背景，並裁到文字實際範圍（含底色塊、陰影），四周留一點邊 */
+  const sc=Math.max(2,devicePixelRatio||1);
+  const blobP=html2canvas(ed,{backgroundColor:null,scale:sc,logging:false}).then(cv=>{const t=trimCanvas(cv,Math.round(6*sc));return t?new Promise(r=>t.toBlob(r,'image/png')):null});
   return copyBlob(blobP);
 }
-const COPY=[['text','#007AFF','純文字','只有文字內容',()=>copyText(null)],['rich','#FF9500','含格式','保留字型、粗細、行距、顏色',()=>copyText(richHTML())],['img','#AF52DE','圖片','PNG，字型外觀完全保留',copyImg]];
+function trimCanvas(c,pad){
+  const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++){const r=y*w*4;let a=-1,b=-1;for(let x=0;x<w;x++)if(d[r+x*4+3]>8){if(a<0)a=x;b=x}
+    if(a>=0){if(a<x0)x0=a;if(b>x1)x1=b;if(y<y0)y0=y;y1=y}}
+  if(x1<0)return null;
+  x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+pad);
+  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
+const COPY=[['text','#007AFF','純文字','只有文字內容',()=>copyText(null)],['rich','#FF9500','含格式','保留字型、粗細、行距、顏色',()=>copyText(richHTML())],['img','#AF52DE','圖片','PNG，透明背景，大小剛好包住文字',copyImg]];
 const SCOPY=[['img','#AF52DE','圖片','PNG，含背景色',()=>copyShapePNG(false)],['img','#30B0C7','透明背景圖片','PNG，去掉背景',()=>copyShapePNG(true)],['code','#FF9500','SVG','向量，可貼到 Figma、Illustrator',()=>copyStr(exportSVG())]];
 let curCopy=COPY;
 const NOTE_E=$('copyNote').textContent,NOTE_S='圖片：哪裡都能貼，字型外觀完全保留。SVG：之後還能編輯，但對方電腦要裝同一套字型才會一樣。';
