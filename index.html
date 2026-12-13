@@ -171,7 +171,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .sws{display:flex;gap:12px;flex-wrap:wrap;padding:14px 0}
 .sws button{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 .5px var(--edge);position:relative}
 .sws button.on:after{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2.5px var(--blue)}
-.sws .auto{background:linear-gradient(135deg,#fff 50%,#000 50%)}
+.sws .auto{background:linear-gradient(135deg,#fff 50%,#000 50%);transition:background .25s}
+.sws .auto.isB{background:#000}.sws .auto.isW{background:#fff}
 .sws label{width:36px;height:36px;border-radius:50%;background:conic-gradient(#FF3B30,#FFCC00,#34C759,#30B0C7,#007AFF,#AF52DE,#FF3B30);position:relative;cursor:pointer}
 .sws label input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 
@@ -690,6 +691,10 @@ function fill(el){el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*1
 function norm(c){if(!c)return'';const d=document.createElement('i');d.style.color=c;return d.style.color}
 function normSh(c){const d=document.createElement('i');d.style.textShadow=c;return d.style.textShadow}
 function segSet(el,i){el.style.setProperty('--i',i);el.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('sel',j===i))}
+/* 黑白鈕：按一下變黑（深色底時變白），再按一下在黑、白之間切換；鈕本身顯示目前是黑或白 */
+const BLK='rgb(0, 0, 0)',WHT='rgb(255, 255, 255)';
+function bwNext(c,dark){const n=norm(c);return n===BLK?'#FFFFFF':n===WHT?'#000000':dark?'#FFFFFF':'#000000'}
+function bwMark(box,c){marks(box,c);const a=box.querySelector('.auto');if(!a)return;const n=norm(c),B=n===BLK,W=n===WHT;a.classList.toggle('isB',B);a.classList.toggle('isW',W);if(B||W)a.classList.add('on');a.setAttribute('aria-label',B?'黑色，再按切成白色':W?'白色，再按切成黑色':'黑白')}
 function marks(box,val){box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',norm(b.dataset.c)===norm(val)))}
 function upTo(el,test){for(let n=el;n&&n!==ed.parentElement;n=n.parentElement){if(test(n))return n;if(n===ed)break}return null}
 
@@ -716,7 +721,7 @@ function syncUI(){
   if(stW)stC='#'+(cs.webkitTextStrokeColor.match(/\d+/g)||[0,0,0]).slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('');
   ['size','lh','ls','pg','sw'].forEach(k=>fill($(k)));
   const col=(upTo(el,n=>n.style&&n.style.color)||{style:{}}).style.color||'';
-  marks($('sws'),col);marks($('swStroke'),stW?stC:'-');
+  bwMark($('sws'),col);marks($('swStroke'),stW?stC:'-');
   const al=bcs.textAlign.replace('start','left').replace('end','right');segSet($('align'),['left','center','right','justify'].indexOf(al)<0?0:['left','center','right','justify'].indexOf(al));
   segSet($('case'),Math.max(0,CASES.indexOf(cs.textTransform)));
   const deco=new Set();upTo(el,n=>{(n.style.textDecorationLine||'').split(' ').forEach(d=>d&&deco.add(d));return false});
@@ -750,7 +755,9 @@ $('swStroke').innerHTML=swHTML(STC,0,'spick');
 $('swBg').innerHTML=swHTML(BGC,0,'bpick');
 function picker(id,fn){const el=$(id);let busy=false;el.addEventListener('input',()=>{if(!busy){snap();busy=true}fn(el.value)});el.addEventListener('change',()=>{busy=false;syncUI()})}
 const setColor=c=>apply('color',c),setStroke=c=>{stC=c;if(!stW){stW=1;$('sw').value=1;fill($('sw'))}apply(strokeP())},setBg=c=>{bgC=c;if(bgM==='none')bgM='block';apply(bgP())};
-$('sws').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();setColor(b.dataset.c);syncUI()};
+$('sws').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();
+  if(b.classList.contains('auto')){const el=scopeNode(),cur=(upTo(el,n=>n.style&&n.style.color)||{style:{}}).style.color||'';setColor(bwNext(cur,lum(getComputedStyle(ed.parentElement).backgroundColor)<.5))}
+  else setColor(b.dataset.c);syncUI()};
 $('swStroke').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();setStroke(b.dataset.c);syncUI()};
 $('swBg').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();setBg(b.dataset.c);syncUI()};
 picker('cpick',setColor);picker('spick',setStroke);picker('bpick',setBg);
@@ -962,9 +969,9 @@ window.shapeFonts=()=>{const f=famChips($('sfam'),S.fam);styleChips($('sstyle'),
 $('sfam').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add)return $('file').click();const f=famBy(b.dataset.k),s=nearest(f,S.w,S.it);S.fam=f.key;S.w=s.w;S.it=s.i;shapeFonts();redraw()};
 $('sstyle').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.w=+b.dataset.w;S.it=!!b.dataset.i;shapeFonts();redraw()};
 $('scol').innerHTML=swHTML(COLORS.slice(1).map(c=>c[0]),1,'scpick');$('ssc').innerHTML=swHTML(STC,0,'sspick');
-$('scol').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.color=b.dataset.c;marks($('scol'),S.color);redraw()};
+$('scol').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.color=b.classList.contains('auto')?bwNext(S.color,lum(stageBg())<.5):b.dataset.c;bwMark($('scol'),S.color);redraw()};
 $('ssc').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sc=b.dataset.c;if(!S.sw){S.sw=2;$('ssw').value=2;sfill($('ssw'))}marks($('ssc'),S.sc);redraw()};
-$('scpick').addEventListener('input',e=>{S.color=e.target.value;marks($('scol'),S.color);redraw()});
+$('scpick').addEventListener('input',e=>{S.color=e.target.value;bwMark($('scol'),S.color);redraw()});
 $('sspick').addEventListener('input',e=>{S.sc=e.target.value;marks($('ssc'),S.sc);redraw()});
 $('scase').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tcase=b.dataset.c;syncShape();redraw()};
 function syncShape(){segSet($('scase'),Math.max(0,['none','uppercase','lowercase','capitalize'].indexOf(S.tcase||'none')));
@@ -975,7 +982,7 @@ function syncShape(){segSet($('scase'),Math.max(0,['none','uppercase','lowercase
   $('swarp').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.warp));
   for(const id in SF){$(id).value=S[SF[id][0]];sfill($(id))}
   for(const id in TG)$(id).checked=!!S[TG[id]];
-  marks($('scol'),S.color);marks($('ssc'),S.sw?S.sc:'-');shapeFonts();
+  bwMark($('scol'),S.color);marks($('ssc'),S.sw?S.sc:'-');shapeFonts();
 }
 $('stext').value=S.text;syncShape();setPaper(paperBg,false);
 
