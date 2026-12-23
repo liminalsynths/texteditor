@@ -695,6 +695,7 @@ function apply(props,val){
   const keys=Object.keys(props);let r=scope(),global=false;
   /* 改 DOM 前先收掉系統選取，避免選取跑掉；反藍底色由 ::highlight 保留 */
   if(sheet){const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))s.removeAllRanges()}
+  if(props.fontFamily)toShape(props.fontFamily);
   if(keys.every(k=>BLOCK.has(k))){
     normalize();
     if(!r){keys.forEach(k=>{k==='marginBottom'?ed.style.setProperty('--pg',props[k]):ed.style[k]=props[k];[...ed.children].forEach(b=>b.style[k]='')})}
@@ -805,11 +806,16 @@ $('tgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();cons
     const d=k==='strike'?'line-through':'underline';on?set.add(d):set.delete(d);
     apply({textDecorationLine:[...set].join(' '),textDecorationThickness:set.size?'.07em':'',textUnderlineOffset:set.size?'.18em':''})}
   syncUI()};
-$('undo').onclick=()=>{if(!hist.length)return toast('沒有可復原的變更');const[h,s]=hist.pop();ed.innerHTML=h;s?ed.setAttribute('style',s):ed.removeAttribute('style');
+$('undo').onclick=()=>{if(!hist.length)return toast('沒有可復原的變更');const[h,s]=hist.pop(),was=rootFont();ed.innerHTML=h;s?ed.setAttribute('style',s):ed.removeAttribute('style');
+  if(rootFont()!==was)toShape(rootFont());
   saved=null;lastSpans=null;seg='all';renderSeg();syncUI();hl();save()};
+/* 首頁與圖形文字共用字型：任一邊換字型，另一邊跟著換（粗細各自保留最接近的） */
+function toShape(css){const f=famBy(first(css));if(!f||f.key===S.fam)return;const st=nearest(f,S.w,S.it);S.fam=f.key;S.w=st.w;S.it=st.i;
+  try{localStorage.setItem('fe-shape2',JSON.stringify(S))}catch(e){}if(window.shapeFonts)shapeFonts()}
+const rootFont=()=>first(getComputedStyle(ed).fontFamily);
 function stripAll(){ed.querySelectorAll('[style]').forEach(e=>e.removeAttribute('style'));ed.querySelectorAll('span').forEach(s=>s.replaceWith(...s.childNodes));ed.normalize()}
 $('clr').onclick=()=>{snap();const r=scope();
-  if(!r){stripAll();ed.removeAttribute('style')}
+  if(!r){stripAll();ed.removeAttribute('style');toShape(rootFont())}
   else{normalize();[...ed.children].filter(b=>r.intersectsNode(b)).forEach(b=>{b.style.lineHeight=b.style.textAlign=b.style.marginBottom=''});const t=r.toString();r.deleteContents();const tn=document.createTextNode(t);r.insertNode(tn);
     const nr=document.createRange();nr.selectNode(tn);saved=nr;lastSpans=null}
   ed.querySelectorAll('span:empty').forEach(e=>e.remove());save();syncUI();hl();toast('已清除格式')};
@@ -998,7 +1004,8 @@ $('smode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset
 $('salign').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.align=b.dataset.v;syncShape();redraw()};
 $('swarp').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.warp=b.dataset.m;syncShape();redraw()};
 window.shapeFonts=()=>{const f=famChips($('sfam'),S.fam);styleChips($('sstyle'),f,S.w,S.it);showOn($('sfam'))};
-$('sfam').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add)return $('file').click();const f=famBy(b.dataset.k),s=nearest(f,S.w,S.it);S.fam=f.key;S.w=s.w;S.it=s.i;shapeFonts();redraw()};
+$('sfam').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add)return $('file').click();const f=famBy(b.dataset.k),s=nearest(f,S.w,S.it);S.fam=f.key;S.w=s.w;S.it=s.i;shapeFonts();redraw();
+  if(rootFont()!==f.key){snap();ed.style.fontFamily=f.css;lastSpans=null;save()}};
 $('sstyle').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.w=+b.dataset.w;S.it=!!b.dataset.i;shapeFonts();redraw()};
 $('scol').innerHTML=swHTML(COLORS.slice(1).map(c=>c[0]),1,'scpick');$('ssc').innerHTML=swHTML(STC,0,'sspick');
 $('scol').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.color=b.classList.contains('auto')?bwNext(S.color,lum(stageBg())<.5):b.dataset.c;bwMark($('scol'),S.color);redraw()};
@@ -1074,11 +1081,14 @@ $('bAllS').onclick=()=>{const t=$('stext');t.focus();t.setSelectionRange(0,t.val
 const LOREMS={path:'天地玄黃・宇宙洪荒・Lorem ipsum dolor・',box:'天地玄黃，宇宙洪荒。日月盈昃，辰宿列張。Lorem ipsum dolor sit amet, consectetur adipiscing elit.',warp:'天地玄黃\nLorem Ipsum'};
 $('bResetS').onclick=()=>{Object.assign(S,MODE_DEF[S.mode],{text:S.text,fam:'Noto Sans TC',color:'',sw:0,sc:'#000000',guide:false,tcase:'none'});if(S.per)delete S.per[S.mode];syncShape();redraw();toast('已還原預設樣式')};
 $('bLoremS').onclick=()=>{S.text=$('stext').value=LOREMS[S.mode]||LOREMS.path;redraw();toast('已重設假字')};
-$('bResetE').onclick=()=>{snap();stripAll();ed.removeAttribute('style');saved=null;lastSpans=null;save();toast('已還原預設樣式，可在樣式卡片按 ↶ 復原')};
+$('bResetE').onclick=()=>{snap();stripAll();ed.removeAttribute('style');toShape(rootFont());saved=null;lastSpans=null;save();toast('已還原預設樣式，可在樣式卡片按 ↶ 復原')};
 $('bLorem').onclick=()=>{snap();ed.innerHTML=LOREM;saved=null;lastSpans=null;save();toast('已重設假字，可在樣式卡片按 ↶ 復原')};
 
 /* ---------- 啟動 ---------- */
 try{const d=localStorage.getItem('fe-draft');if(d)ed.innerHTML=d;const rs=localStorage.getItem('fe-root');if(rs)ed.setAttribute('style',rs)}catch(e){}
+/* 舊資料第一次開啟：以首頁目前的字型為準 */
+try{if(!localStorage.getItem('fe-fsync')){const t=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT).nextNode(),k=first(getComputedStyle(t?t.parentElement:ed).fontFamily);
+  S.fam=k;localStorage.setItem('fe-shape2',JSON.stringify(S));localStorage.setItem('fe-fsync','1')}}catch(e){}
 setTab('edit');renderFonts();dbLoad();
 }
 </script>
