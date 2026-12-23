@@ -252,6 +252,7 @@ body.th-lt{color-scheme:light}body.th-dk{color-scheme:dark}
 .row .tx b:has(.pvw) small{grid-column:1;grid-row:2}
 .row .pvw{grid-column:2;grid-row:1/3;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:22px;line-height:1.3;margin:0;text-align:right;max-width:52vw;color:var(--l1)}
 .row .tx b small{font-family:var(--sf)}
+.row .pvw.en{font-size:19px}
 #pg-edit .paper{margin-top:8px}
 .under{margin-top:14px}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
@@ -596,7 +597,7 @@ let plang='zh';try{if(localStorage.getItem('fe-pvw')==='en')plang='en'}catch(e){
 function renderFonts(){
   segSet($('plang'),plang==='en'?1:0);
   const cf=curFont(),cust=customFams();
-  const row=(f,i,swp)=>`<button class="row${f.key===cf?' on':''}"${swp?'':` data-k="${esc(f.key)}"`}><span class="sq" style="background:${PAL[i%PAL.length]};font-family:${esc(f.css)}">Aa</span><span class="tx"><b><span class="fn">${esc(f.name)}</span><span class="pvw" style="font-family:${esc(f.css)}">${PVW[plang]}</span><small>${esc(f.styles.length>3?f.styles[0].label+' – '+f.styles[f.styles.length-1].label+'・'+f.styles.length+' 種粗細':f.styles.map(s=>s.label).join(' · ')).replace(/\d+ 種粗細/,'<span style="white-space:nowrap">$&</span>')}</small></b>${svg('check','ic chk')}</span></button>`;
+  const row=(f,i,swp)=>`<button class="row${f.key===cf?' on':''}"${swp?'':` data-k="${esc(f.key)}"`}><span class="sq" style="background:${PAL[i%PAL.length]};font-family:${esc(f.css)}">Aa</span><span class="tx"><b><span class="fn">${esc(f.name)}</span><span class="pvw ${plang}" style="font-family:${esc(f.css)}">${PVW[plang]}</span><small>${esc(f.styles.length>3?f.styles[0].label+' – '+f.styles[f.styles.length-1].label+'・'+f.styles.length+' 種粗細':f.styles.map(s=>s.label).join(' · ')).replace(/\d+ 種粗細/,'<span style="white-space:nowrap">$&</span>')}</small></b>${svg('check','ic chk')}</span></button>`;
   $('mine').innerHTML=cust.length?`<ul class="grp">${cust.map((f,i)=>`<li class="sw" data-k="${esc(f.key)}"><div class="del" role="button" aria-label="刪除">${svg('trash')}</div>${row(f,i,1)}</li>`).join('')}</ul>`
     :`<button class="empty"><b>還沒有匯入字型</b>支援 .ttf .otf .woff .woff2<br>可以一次選多個檔案<span>${svg('plus')}匯入字型</span></button>`;
   $('built').innerHTML=BUILTIN.map((f,i)=>`<li>${row(f,i+3)}</li>`).join('');
