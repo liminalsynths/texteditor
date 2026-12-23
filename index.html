@@ -591,7 +591,7 @@ async function addFace(buf,file,savedKey){
   faces.unshift({...inf,family:inf.family,label:name,key,buf,file,ff});return name;
 }
 function curFont(){return first(getComputedStyle(ed).fontFamily)}
-const PVW={zh:'滾滾長江',en:'The River'};
+const PVW={zh:'滾滾長江',en:'Lorem ipsum'};
 let plang='zh';try{if(localStorage.getItem('fe-pvw')==='en')plang='en'}catch(e){}
 function renderFonts(){
   segSet($('plang'),plang==='en'?1:0);
