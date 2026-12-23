@@ -660,9 +660,16 @@ function save(){try{localStorage.setItem('fe-draft',ed.innerHTML);localStorage.s
 
 /* ---------- 選取 ---------- */
 document.addEventListener('selectionchange',()=>{
-  if(sheet)return;const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0);
-  if(ed.contains(r.commonAncestorContainer)){saved=r.cloneRange();lastSpans=null}
+  const s=getSelection();if(!s.rangeCount||(sheet&&sheet.id!=='sh-style'))return;const r=s.getRangeAt(0);
+  if(!ed.contains(r.commonAncestorContainer))return;
+  if(!sheet){saved=r.cloneRange();lastSpans=null;return}
+  /* 樣式面板開著時也能直接反藍選字：之後的調整只套用到選取文字 */
+  if(!r.collapsed)pickText(r.cloneRange(),'sel');
 });
+let pickT=0;
+function pickText(r,to){saved=r;lastSpans=null;seg=to;renderSeg();hl();clearTimeout(pickT);pickT=setTimeout(syncUI,150)}
+/* 面板開著時點一下內文（沒有反藍）＝ 回到全文 */
+ed.addEventListener('click',()=>{if(sheet&&sheet.id==='sh-style'&&getSelection().isCollapsed&&hasSel())pickText(null,'all')});
 const hasSel=()=>!!(saved&&!saved.collapsed&&ed.contains(saved.commonAncestorContainer));
 const scope=()=>seg==='sel'&&hasSel()?saved:null;
 function scopeNode(){const r=scope();if(!r)return ed;let n=r.startContainer;if(n.nodeType===1&&n.childNodes[r.startOffset])n=n.childNodes[r.startOffset];while(n.nodeType===1&&n.firstChild)n=n.firstChild;return n.nodeType===1?n:n.parentElement}
@@ -686,6 +693,8 @@ const NONINH=new Set(['backgroundColor','backgroundImage','padding','borderRadiu
 function apply(props,val){
   if(typeof props==='string')props={[props]:val};
   const keys=Object.keys(props);let r=scope(),global=false;
+  /* 改 DOM 前先收掉系統選取，避免選取跑掉；反藍底色由 ::highlight 保留 */
+  if(sheet){const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))s.removeAllRanges()}
   if(keys.every(k=>BLOCK.has(k))){
     normalize();
     if(!r){keys.forEach(k=>{k==='marginBottom'?ed.style.setProperty('--pg',props[k]):ed.style[k]=props[k];[...ed.children].forEach(b=>b.style[k]='')})}
