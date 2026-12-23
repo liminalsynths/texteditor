@@ -872,13 +872,16 @@ const BOXES={circle:{n:'圓形',d:'M500 80A420 420 0 1 1 500 920A420 420 0 1 1 5
  heart:{n:'愛心',d:'M500 900C340 770 80 610 80 370C80 210 200 110 330 110C410 110 470 160 500 230C530 160 590 110 670 110C800 110 920 210 920 370C920 610 660 770 500 900Z'},
  diamond:{n:'菱形',d:'M500 70L930 500L500 930L70 500Z'},hexagon:{n:'六角形',d:poly(6,440)},triangle:{n:'三角形',d:'M500 90L920 860H80Z'},star:{n:'星形',d:poly(5,460,220)}};
 /* 每種排列方式各自一套「最易讀」的預設；切換方式時各自記住自己的設定 */
-const MODE_DEF={path:{text:'胖可丁Ex・圖形文字・沿著圓形排列・',fs:80,ls:0.06,w:700,it:false,off:0,pos:50,fill:true,flip:false},
+const MODE_DEF={path:{text:'滾滾長江東逝水・浪花淘盡英雄・',fs:80,ls:0.06,w:700,it:false,off:0,pos:50,fill:true,flip:false},
  box:{text:'天地玄黃，宇宙洪荒。日月盈昃，辰宿列張。寒來暑往，秋收冬藏。',fs:72,ls:0.02,w:500,it:false,lh:1.35,pad:6,align:'center',auto:true},
- warp:{text:'胖可丁Ex\n圖形文字',fs:150,ls:0.02,w:800,it:false,amt:40,warp:'up'}};
+ warp:{text:'滾滾長江\n東逝水',fs:150,ls:0.02,w:800,it:false,amt:40,warp:'up'}};
 const PER={path:Object.keys(MODE_DEF.path),box:Object.keys(MODE_DEF.box),warp:Object.keys(MODE_DEF.warp)};
 const SHARED={mode:'path',ps:'circle',bs:'rrect',fam:'Noto Sans TC',color:'',sw:0,sc:'#000000',guide:false,tcase:'none'};
 const SD=Object.assign({},MODE_DEF.warp,MODE_DEF.box,MODE_DEF.path,SHARED);
 let S=Object.assign({},SD);try{Object.assign(S,JSON.parse(localStorage.getItem('fe-shape2')||'{}'))}catch(e){}
+/* 舊版預設文字還沒被改過的話，換成新的預設（自己打的字不動） */
+const OLD_DEF={'胖可丁Ex・圖形文字・沿著圓形排列・':MODE_DEF.path.text,'胖可丁Ex\n圖形文字':MODE_DEF.warp.text};
+for(const o of[S,...Object.values(S.per||{})])if(OLD_DEF[o.text])o.text=OLD_DEF[o.text];
 const hs=document.createElementNS(SVGNS,'svg');hs.setAttribute('style','position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;visibility:hidden');
 const pe=document.createElementNS(SVGNS,'path');hs.appendChild(pe);document.body.appendChild(hs);
 const mc=document.createElement('canvas').getContext('2d');
