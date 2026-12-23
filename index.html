@@ -88,6 +88,8 @@ li:last-child>.row .tx,.grp>.row:last-child .tx{box-shadow:none}
 .empty{background:var(--card);border-radius:26px;padding:28px 20px;text-align:center;color:var(--l2);font-size:15px}
 /* 避免最後一行只剩一兩個字 */
 .empty,.sub{text-wrap:balance}
+.empty{display:block;width:100%}.empty:active{transform:scale(.98)}
+.empty span{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:12px;color:var(--blue);font-weight:600}.empty span .ic{width:18px;height:18px;stroke-width:2.4}
 .empty b{display:block;color:var(--l1);font-size:17px;margin-bottom:4px}
 
 /* 底部浮動列 */
@@ -330,7 +332,7 @@ body.th-lt{color-scheme:light}body.th-dk{color-scheme:dark}
    <div class="seg" id="plang" style="--n:2;--i:0"><i></i><button data-v="zh" class="sel">中文</button><button data-v="en">English</button></div>
    <div class="ghead">已匯入</div>
    <div id="mine"></div>
-   <p class="sub">點一下套用；向左滑刪除。字型只存在這台裝置的瀏覽器。</p>
+   <p class="sub">點一下套用；向左滑刪除。<br>字型只存在這台裝置的瀏覽器。</p>
    <div class="ghead">內建</div>
    <ul class="grp" id="built"></ul>
   </section>
@@ -596,7 +598,7 @@ function renderFonts(){
   const cf=curFont(),cust=customFams();
   const row=(f,i,swp)=>`<button class="row${f.key===cf?' on':''}"${swp?'':` data-k="${esc(f.key)}"`}><span class="sq" style="background:${PAL[i%PAL.length]};font-family:${esc(f.css)}">Aa</span><span class="tx"><b><span class="fn">${esc(f.name)}</span><span class="pvw" style="font-family:${esc(f.css)}">${PVW[plang]}</span><small>${esc(f.styles.length>3?f.styles[0].label+' – '+f.styles[f.styles.length-1].label+'・'+f.styles.length+' 種粗細':f.styles.map(s=>s.label).join(' · ')).replace(/\d+ 種粗細/,'<span style="white-space:nowrap">$&</span>')}</small></b>${svg('check','ic chk')}</span></button>`;
   $('mine').innerHTML=cust.length?`<ul class="grp">${cust.map((f,i)=>`<li class="sw" data-k="${esc(f.key)}"><div class="del" role="button" aria-label="刪除">${svg('trash')}</div>${row(f,i,1)}</li>`).join('')}</ul>`
-    :`<div class="empty"><b>還沒有匯入字型</b>按右下角 ＋，選擇 .ttf .otf .woff .woff2 檔<br>同一家族的 Light、Bold 等檔案可以一次選多個</div>`;
+    :`<button class="empty"><b>還沒有匯入字型</b>支援 .ttf .otf .woff .woff2<br>可以一次選多個檔案<span>${svg('plus')}匯入字型</span></button>`;
   $('built').innerHTML=BUILTIN.map((f,i)=>`<li>${row(f,i+3)}</li>`).join('');
   $('mine').querySelectorAll('.sw').forEach(swipe);
 }
@@ -614,6 +616,7 @@ function useFont(key){
   snap();apply({fontFamily:f.css,fontWeight:String(s.w),fontStyle:s.i?'italic':''});renderFonts();
   toast(`已套用到${seg==='sel'?'選取文字':'全文'}`);
 }
+$('mine').addEventListener('click',e=>{if(e.target.closest('.empty'))$('file').click()});
 $('plang').onclick=e=>{const b=e.target.closest('button');if(!b)return;plang=b.dataset.v;try{localStorage.setItem('fe-pvw',plang)}catch(e){}renderFonts()};
 $('built').onclick=e=>{const b=e.target.closest('[data-k]');if(b)useFont(b.dataset.k)};
 async function importFiles(files){
