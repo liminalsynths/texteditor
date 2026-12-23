@@ -528,7 +528,7 @@ const BUILTIN=[{key:'Noto Sans TC',name:'思源黑體',styles:stl([100,200,300,4
  {key:'sans-serif',name:'系統無襯線',styles:stl([400,700])},{key:'serif',name:'系統襯線',styles:stl([400,700])},{key:'monospace',name:'等寬',styles:stl([400,700])}];
 BUILTIN.forEach(f=>f.css=fam(f.key));
 function customFams(){const m=new Map();
-  for(const f of faces){if(!m.has(f.key))m.set(f.key,{key:f.key,name:f.family,css:fam(f.key),custom:1,styles:[]});const g=m.get(f.key);
+  for(const f of faces){if(!m.has(f.key))m.set(f.key,{key:f.key,name:f.label,css:fam(f.key),custom:1,styles:[]});const g=m.get(f.key);
     if(f.variable)W9.forEach(([w,l])=>g.styles.push({w,i:f.italic,label:f.italic?l+' Italic':l}));else g.styles.push({w:f.weight,i:f.italic,label:f.style})}
   for(const g of m.values()){const seen=new Set();g.styles=g.styles.filter(s=>{const k=s.w+'|'+s.i;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.i-b.i||a.w-b.w)}
   return[...m.values()]}
@@ -566,14 +566,24 @@ async function fontInfo(buf,file){
     if(T['OS/2']){weight=T['OS/2'].getUint16(4);if(weight&&weight<10)weight*=100;italic=!!(T['OS/2'].getUint16(62)&1)}
     variable=!!T.fvar}}catch(e){}
   if(!family){const m=base.split(/[-_]/);family=m.length>1?m.slice(0,-1).join(' '):base;style=style||(m.length>1?m[m.length-1]:'')}
-  style=style||'Regular';if(!weight)weight=wOf(style);weight=Math.min(900,Math.max(100,Math.round(weight/100)*100));
+  style=style||'Regular';
+  const wd=style.match(/((semi|extra|ultra)[\s-]?)?(condensed|compressed|narrow|expanded|extended)/i);
+  if(wd){if(!family.toLowerCase().includes(wd[0].toLowerCase()))family+=' '+wd[0];style=style.replace(wd[0],'').replace(/^[\s_-]+|[\s_-]+$/g,'')||'Regular'}
+  const nw=wOf(style);if(!weight||(nw!==400&&(weight===400||weight%100)))weight=nw;weight=Math.min(900,Math.max(100,Math.round(weight/100)*100));
   italic=italic||/italic|oblique/i.test(style);
   return{family:family.slice(0,60),style:style.slice(0,40),weight,italic,variable}}
-async function addFace(buf,file,store=true){
-  const inf=await fontInfo(buf,file);let key=inf.family;if(BUILTIN.some(b=>b.key===key))key+=' (匯入)';
-  faces=faces.filter(f=>{if(f.key===key&&f.weight===inf.weight&&f.italic===inf.italic&&f.variable===inf.variable){document.fonts.delete(f.ff);return false}return true});
-  const ff=new FontFace(key,buf,{weight:inf.variable?'100 900':String(inf.weight),style:inf.italic?'italic':'normal'});await ff.load();document.fonts.add(ff);
-  faces.unshift({...inf,key,buf,file,ff});if(store)dbPut();return inf.family;
+async function addFace(buf,file,savedKey){
+  const inf=await fontInfo(buf,file);let fk=inf.family;if(BUILTIN.some(b=>b.key===fk))fk+=' (匯入)';
+  const same=f=>f.family===inf.family&&f.style===inf.style&&f.italic===inf.italic&&f.variable===inf.variable;
+  /* 只有「同一個樣式」重新匯入才取代；粗細數值相同的不同樣式另開一個家族，不互相覆蓋 */
+  const old=faces.find(same);let key=savedKey||(old&&old.key);
+  if(!key){const taken=k=>faces.some(f=>f.key===k&&f.weight===inf.weight&&f.italic===inf.italic&&f.variable===inf.variable);
+    key=fk;if(taken(key))key=fk+' '+inf.style;for(let i=2;taken(key);i++)key=fk+' '+inf.style+' '+i}
+  const ff=new FontFace(key,buf,{weight:inf.variable?'100 900':String(inf.weight),style:inf.italic?'italic':'normal'});await ff.load();
+  faces=faces.filter(f=>{if(same(f)&&f.key===key){document.fonts.delete(f.ff);return false}return true});
+  document.fonts.add(ff);
+  const name=key===fk||key===inf.family?inf.family:key;
+  faces.unshift({...inf,family:inf.family,label:name,key,buf,file,ff});return name;
 }
 function curFont(){return first(getComputedStyle(ed).fontFamily)}
 function renderFonts(){
@@ -600,13 +610,21 @@ function useFont(key){
 }
 $('built').onclick=e=>{const b=e.target.closest('[data-k]');if(b)useFont(b.dataset.k)};
 async function importFiles(files){
-  let last,c=0;
+  let last,c=0;const bad=[];
+  /* Regular 先匯入，讓它留在主家族 */
+  files=[...files].sort((a,b)=>/regular/i.test(b.name)-/regular/i.test(a.name));
   for(const f of files){
-    if(!/\.(ttf|otf|woff2?|ttc)$/i.test(f.name)){toast(`${f.name} 不是字型檔`);continue}
-    try{last=await addFace(await f.arrayBuffer(),f.name);c++}catch(e){toast(`${f.name} 無法讀取`)}
+    if(!/\.(ttf|otf|woff2?|ttc)$/i.test(f.name)){bad.push(f.name);continue}
+    try{last=await addFace(await f.arrayBuffer(),f.name);c++}catch(e){bad.push(f.name)}
   }
+  const stored=!c||await dbPut();
   renderFonts();if(sheet&&sheet.id==='sh-style')renderChips();if(window.shapeFonts)shapeFonts();
-  if(last){toast(c>1?`已匯入 ${c} 個字型檔`:`已匯入「${last}」`);success()}
+  const msg=[];
+  if(c)msg.push(c>1?`已匯入 ${c} 個字型檔`:`已匯入「${last}」`);
+  if(bad.length)msg.push(`${bad.length} 個無法讀取：${bad[0]}${bad.length>1?' 等':''}`);
+  if(!stored)msg.push('儲存失敗，重開後會消失');
+  if(msg.length)toast(msg.join('，'));
+  if(c)success();
 }
 $('file').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
 document.addEventListener('dragover',e=>e.preventDefault());
@@ -631,8 +649,8 @@ function swipe(li){
 
 /* IndexedDB（字型）＋ localStorage（文字） */
 function db(){return new Promise((ok,no)=>{const r=indexedDB.open('fontEditor',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=no})}
-async function dbPut(){try{const d=await db();d.transaction('k','readwrite').objectStore('k').put(faces.map(f=>({file:f.file,buf:f.buf})),'fonts')}catch(e){}}
-async function dbLoad(){try{const d=await db();const r=d.transaction('k').objectStore('k').get('fonts');r.onsuccess=async()=>{for(const f of (r.result||[]).slice().reverse()){try{await addFace(f.buf,f.file||((f.name||'font')+'.ttf'),false)}catch(e){}}renderFonts();if(window.shapeFonts)shapeFonts()}}catch(e){}}
+async function dbPut(){try{const d=await db();return await new Promise(ok=>{const t=d.transaction('k','readwrite');t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false);t.objectStore('k').put(faces.map(f=>({file:f.file,buf:f.buf,key:f.key})),'fonts')})}catch(e){return false}}
+async function dbLoad(){try{const d=await db();const r=d.transaction('k').objectStore('k').get('fonts');r.onsuccess=async()=>{for(const f of (r.result||[]).slice().reverse()){try{await addFace(f.buf,f.file||((f.name||'font')+'.ttf'),f.key)}catch(e){}}renderFonts();if(window.shapeFonts)shapeFonts()}}catch(e){}}
 function save(){try{localStorage.setItem('fe-draft',ed.innerHTML);localStorage.setItem('fe-root',ed.getAttribute('style')||'')}catch(e){}}
 
 /* ---------- 選取 ---------- */
