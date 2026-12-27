@@ -37,7 +37,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{color:var(--l1);font:17px/1.45 var(--sf);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden}
 button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;cursor:pointer;transition:transform .25s var(--ease),opacity .2s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button:active{transform:scale(.96)}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* 藍框只在用 Tab 鍵移動時出現；點過按鈕再按到別的鍵不會冒出來 */
+:focus-visible{outline:none}
+:where(.kb) :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 svg{display:block}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .num{font-family:var(--num);font-variant-numeric:tabular-nums}
@@ -102,10 +104,10 @@ li:last-child>.row .tx,.grp>.row:last-child .tx{box-shadow:none}
 .dock *{pointer-events:auto}
 body.sheet-on .dock{transform:translateY(150%);opacity:0}
 .tabs{height:64px;border-radius:32px;padding:5px;display:flex;position:relative;touch-action:pan-y}
-.tabs button{width:76px;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;line-height:1.15;letter-spacing:0;color:var(--l1);position:relative;z-index:1;transition:color .3s,transform .3s var(--spring)}
+.tabs button{width:76px;height:54px;border-radius:27px;display:grid;place-items:center;color:var(--l1);position:relative;z-index:1;transition:color .3s,transform .3s var(--spring)}
 .tabs button:active{transform:scale(1.1)}
 .tabs button[aria-selected=true]{color:var(--blue)}
-.tabs .ic{width:24px;height:24px}
+.tabs .ic{width:28px;height:28px}
 .ic.f,.ic .f{fill:currentColor;stroke:none}
 .pill{position:absolute;left:5px;top:5px;width:76px;height:54px;border-radius:27px;background:var(--fill);transition:transform .55s var(--spring)}
 .fab{width:64px;height:64px;border-radius:50%;background:radial-gradient(120% 90% at 50% 0,rgba(255,255,255,.22),transparent 60%),var(--blue);color:#fff;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.22),0 10px 26px color-mix(in srgb,var(--blue) 36%,transparent);transition:transform .3s var(--spring)}
@@ -310,7 +312,7 @@ body.th-lt{color-scheme:light}body.th-dk{color-scheme:dark}
 .tgl input:checked+i:after{transform:translateX(23px)}
 .tgl input:active+i:after{transform:scale(1.12,1.18)}
 .tgl input:checked:active+i:after{transform:translateX(23px) scale(1.12,1.18)}
-.tgl input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
+:where(.kb) .tgl input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
 .chips button{max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .chips.sty{padding-top:0}
 .chips.sty button{height:36px;font-size:15px;padding:0 14px}
@@ -446,9 +448,9 @@ body.th-lt{color-scheme:light}body.th-dk{color-scheme:dark}
 <div class="dock"><div>
  <nav class="tabs glass" role="tablist">
   <span class="pill" id="pill"></span>
-  <button role="tab" aria-selected="true" data-t="edit" aria-label="編輯"><svg class="ic" viewBox="0 0 24 24"><mask id="mkDoc" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><path d="M8 12.6h8M8 16.6h5" fill="none" stroke="#000" stroke-width="1.8"/><path d="M13.4 2v4.6a1.8 1.8 0 0 0 1.8 1.8H20" fill="none" stroke="#000" stroke-width="1.5"/></mask><path class="f" mask="url(#mkDoc)" d="M6.5 2h7.3c.6 0 1.1.2 1.5.6l4.1 4.1c.4.4.6.9.6 1.5V19.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>編輯</span></button>
-  <button role="tab" aria-selected="false" data-t="shape" aria-label="圖形文字"><svg class="ic" viewBox="0 0 24 24"><path d="M3.3 13.6a9.6 9.6 0 0 1 17.4 0" stroke-width="3.2"/><path d="M8 20.6 12 10.8l4 9.8M9.6 17.3h4.8" stroke-width="2.6"/></svg><span>圖形</span></button>
-  <button role="tab" aria-selected="false" data-t="fonts" aria-label="字型庫"><svg class="ic" viewBox="0 0 24 24"><mask id="mkBk" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><text x="12" y="13.3" text-anchor="middle" font-size="11.5" font-weight="700" fill="#000" stroke="none" font-family="-apple-system,'SF Pro Text','PingFang TC','Noto Sans TC',sans-serif">A</text><path d="M6.6 17.3H21" fill="none" stroke="#000" stroke-width="1.5"/></mask><path class="f" mask="url(#mkBk)" d="M7 1.8h11.6A1.4 1.4 0 0 1 20 3.2v17.6a1.4 1.4 0 0 1-1.4 1.4H7a3.4 3.4 0 0 1-3.4-3.4V5.2A3.4 3.4 0 0 1 7 1.8z"/></svg><span>字型</span></button>
+  <button role="tab" aria-selected="true" data-t="edit" aria-label="編輯"><svg class="ic" viewBox="0 0 24 24"><mask id="mkDoc" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><path d="M8 12.6h8M8 16.6h5" fill="none" stroke="#000" stroke-width="1.8"/><path d="M13.4 2v4.6a1.8 1.8 0 0 0 1.8 1.8H20" fill="none" stroke="#000" stroke-width="1.5"/></mask><path class="f" mask="url(#mkDoc)" d="M6.5 2h7.3c.6 0 1.1.2 1.5.6l4.1 4.1c.4.4.6.9.6 1.5V19.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></button>
+  <button role="tab" aria-selected="false" data-t="shape" aria-label="圖形文字"><svg class="ic" viewBox="0 0 24 24"><path d="M3.3 11.4a9.6 9.6 0 0 1 17.4 0" stroke-width="3.2"/><path d="M8 18.4 12 8.6l4 9.8M9.6 15.1h4.8" stroke-width="2.6"/></svg></button>
+  <button role="tab" aria-selected="false" data-t="fonts" aria-label="字型庫"><svg class="ic" viewBox="0 0 24 24"><mask id="mkBk" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><text x="12" y="13.3" text-anchor="middle" font-size="11.5" font-weight="700" fill="#000" stroke="none" font-family="-apple-system,'SF Pro Text','PingFang TC','Noto Sans TC',sans-serif">A</text><path d="M6.6 17.3H21" fill="none" stroke="#000" stroke-width="1.5"/></mask><path class="f" mask="url(#mkBk)" d="M7 1.8h11.6A1.4 1.4 0 0 1 20 3.2v17.6a1.4 1.4 0 0 1-1.4 1.4H7a3.4 3.4 0 0 1-3.4-3.4V5.2A3.4 3.4 0 0 1 7 1.8z"/></svg></button>
  </nav>
  <button class="fab" id="fab" aria-label="樣式"></button>
 </div></div>
@@ -560,6 +562,8 @@ const fam=n=>/^(sans-serif|serif|monospace)$/.test(n)?n:`"${n}"`;
 const first=cs=>cs.split(',')[0].replace(/["']/g,'').trim();
 let faces=[],saved=null,hist=[],redo=[],typing=0,typeT=0,editF=false,seg='all',lastSpans=null,lastR=null,sheet=null,tab='edit';
 try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('kb')},true);
+addEventListener('pointerdown',()=>document.documentElement.classList.remove('kb'),true);
 
 /* ---------- 提示 ---------- */
 function hideToast(){$('toast').classList.remove('on')}
